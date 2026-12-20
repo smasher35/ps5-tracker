@@ -1,5 +1,5 @@
 {
- "updated_at": "2026-12-20T18:47:51+00:00",
+ "updated_at": "2026-12-20T19:04:14+00:00",
  "stores": [
   {
    "id": "gigatron",
@@ -9,9 +9,9 @@
    "errors": [
     "category https://gigatron.rs/gaming/konzole-za-igranje/playstation -> HTTP 403"
    ],
-   "consecutive_failures": 1,
+   "consecutive_failures": 2,
    "products_found": 0,
-   "checked_at": "2026-12-20T18:46:15+00:00"
+   "checked_at": "2026-12-20T19:02:26+00:00"
   },
   {
    "id": "tehnomanija",
@@ -21,9 +21,9 @@
    "errors": [
     "category https://www.tehnomanija.rs/it-gaming/konzole-i-gaming/konzole -> HTTP 403"
    ],
-   "consecutive_failures": 1,
+   "consecutive_failures": 2,
    "products_found": 1,
-   "checked_at": "2026-12-20T18:46:34+00:00"
+   "checked_at": "2026-12-20T19:02:42+00:00"
   },
   {
    "id": "winwin",
@@ -33,7 +33,7 @@
    "errors": [],
    "consecutive_failures": 0,
    "products_found": 0,
-   "checked_at": "2026-12-20T18:46:44+00:00"
+   "checked_at": "2026-12-20T19:03:00+00:00"
   },
   {
    "id": "gamecentar",
@@ -43,9 +43,9 @@
    "errors": [
     "category https://www.gamecentar.rs/konzole/ps5-konzole.html -> HTTP 403"
    ],
-   "consecutive_failures": 1,
+   "consecutive_failures": 2,
    "products_found": 2,
-   "checked_at": "2026-12-20T18:47:08+00:00"
+   "checked_at": "2026-12-20T19:03:22+00:00"
   },
   {
    "id": "computerland",
@@ -55,7 +55,7 @@
    "errors": [],
    "consecutive_failures": 0,
    "products_found": 3,
-   "checked_at": "2026-12-20T18:47:36+00:00"
+   "checked_at": "2026-12-20T19:03:57+00:00"
   },
   {
    "id": "tehnomedia",
@@ -65,7 +65,7 @@
    "errors": [],
    "consecutive_failures": 0,
    "products_found": 1,
-   "checked_at": "2026-12-20T18:47:51+00:00"
+   "checked_at": "2026-12-20T19:04:14+00:00"
   }
  ],
  "products": [
@@ -74,7 +74,7 @@
    "store": "computerland",
    "store_name": "ComputerLand",
    "url": "https://www.computerland.rs/product/playstation-ps5-slim-1tb-spider-man-miles-morales-007-first-light-blood-of-dawnwalker-dualsense/122858/",
-   "checked_at": "2026-12-20T18:47:24+00:00",
+   "checked_at": "2026-12-20T19:03:42+00:00",
    "title": "PlayStation PS5 Slim 1TB + Spider-Man Miles Morales+007 First Light+Blood of Dawnwalker+DualSense",
    "availability": "in_stock",
    "price": 158999.0,
@@ -85,14 +85,14 @@
    "bundle": true,
    "first_seen": "2026-12-20T18:10:00+00:00",
    "changed_at": "2026-12-20T18:10:00+00:00",
-   "last_in_stock": "2026-12-20T18:47:24+00:00"
+   "last_in_stock": "2026-12-20T19:03:42+00:00"
   },
   {
    "id": "computerland-f3f6067f33",
    "store": "computerland",
    "store_name": "ComputerLand",
    "url": "https://www.computerland.rs/product/playstation-ps5-slim-1tb-spider-man-mm-007-first-light-blood-of-dawnwalker-dualsense-brook-wingman/122859/",
-   "checked_at": "2026-12-20T18:47:30+00:00",
+   "checked_at": "2026-12-20T19:03:48+00:00",
    "title": "PlayStation PS5 Slim 1TB+Spider-Man MM+007 First Light+Blood of Dawnwalker+DualSense+Brook Wingman",
    "availability": "in_stock",
    "price": 158999.0,
@@ -103,14 +103,14 @@
    "bundle": true,
    "first_seen": "2026-12-20T18:47:30+00:00",
    "changed_at": "2026-12-20T18:47:30+00:00",
-   "last_in_stock": "2026-12-20T18:47:30+00:00"
+   "last_in_stock": "2026-12-20T19:03:48+00:00"
   },
   {
    "id": "gamecentar-343ca8fd77",
    "store": "gamecentar",
    "store_name": "Game Centar",
    "url": "https://www.gamecentar.rs/konzola-sony-playstation-5-ps5-digital-edition.html",
-   "checked_at": "2026-12-20T18:47:02+00:00",
+   "checked_at": "2026-12-20T19:03:16+00:00",
    "title": "Konzola Sony PlayStation 5 Slim PS5 Digital Edition",
    "availability": "out_of_stock",
    "price": 78999,
@@ -127,7 +127,7 @@
    "store": "computerland",
    "store_name": "ComputerLand",
    "url": "https://www.computerland.rs/product/playstation-ps5-pro-2tb-fc-26/110281/",
-   "checked_at": "2026-12-20T18:47:16+00:00",
+   "checked_at": "2026-12-20T19:03:33+00:00",
    "title": "Playstation PS5 Pro 2TB + FC 26",
    "availability": "out_of_stock",
    "price": 104999.0,
@@ -144,7 +144,7 @@
    "store": "gamecentar",
    "store_name": "Game Centar",
    "url": "https://www.gamecentar.rs/konzola-sony-playstation-5-pro-2tb-ps5.html",
-   "checked_at": "2026-12-20T18:46:54+00:00",
+   "checked_at": "2026-12-20T19:03:08+00:00",
    "title": "Konzola Sony PlayStation 5 PRO / PS5 2TB",
    "availability": "out_of_stock",
    "price": 118999,
@@ -161,7 +161,7 @@
    "store": "tehnomanija",
    "store_name": "Tehnomanija",
    "url": "https://www.tehnomanija.rs/it-gaming/konzole-i-gaming/konzole/konzola-playstation-5-pro-1205847",
-   "checked_at": "2026-12-20T18:46:26+00:00",
+   "checked_at": "2026-12-20T19:02:34+00:00",
    "title": "Konzola PlayStation 5 Pro",
    "availability": "out_of_stock",
    "price": 104999,
@@ -178,7 +178,7 @@
    "store": "tehnomedia",
    "store_name": "Tehnomedia",
    "url": "https://www.tehnomedia.rs/proizvod/sony-playstation-5-slim--dualsense-white",
-   "checked_at": "2026-12-20T18:47:45+00:00",
+   "checked_at": "2026-12-20T19:04:08+00:00",
    "title": "sony-playstation-5-slim--dualsense-white",
    "availability": "not_listed",
    "price": null,
