@@ -1,0 +1,101 @@
+{
+ "runner": "local",
+ "updated_at": "2026-12-20T19:13:41+00:00",
+ "stores": [
+  {
+   "id": "gigatron",
+   "name": "Gigatron",
+   "url": "https://gigatron.rs",
+   "runner": "local",
+   "ok": true,
+   "errors": [],
+   "consecutive_failures": 0,
+   "products_found": 0,
+   "checked_at": "2026-12-20T19:12:05+00:00",
+   "last_ok_at": "2026-12-20T19:12:05+00:00"
+  },
+  {
+   "id": "tehnomanija",
+   "name": "Tehnomanija",
+   "url": "https://www.tehnomanija.rs",
+   "runner": "local",
+   "ok": false,
+   "errors": [],
+   "consecutive_failures": 1,
+   "products_found": 0,
+   "checked_at": "2026-12-20T19:12:29+00:00",
+   "last_ok_at": null
+  },
+  {
+   "id": "gamecentar",
+   "name": "Game Centar",
+   "url": "https://www.gamecentar.rs",
+   "runner": "local",
+   "ok": false,
+   "errors": [],
+   "consecutive_failures": 1,
+   "products_found": 0,
+   "checked_at": "2026-12-20T19:13:40+00:00",
+   "last_ok_at": null
+  }
+ ],
+ "products": [
+  {
+   "id": "gamecentar-343ca8fd77",
+   "store": "gamecentar",
+   "store_name": "Game Centar",
+   "url": "https://www.gamecentar.rs/konzola-sony-playstation-5-ps5-digital-edition.html",
+   "checked_at": "2026-12-20T19:03:16+00:00",
+   "title": "Konzola Sony PlayStation 5 Slim PS5 Digital Edition",
+   "availability": "out_of_stock",
+   "price": 78999,
+   "currency": "RSD",
+   "source": "manual-check",
+   "model": "PS5 Digital",
+   "bundle": false,
+   "first_seen": "2026-12-20T18:10:00+00:00",
+   "changed_at": "2026-12-20T18:10:00+00:00",
+   "availability_error": "HTTP 403",
+   "last_error": "HTTP 403",
+   "last_attempt_at": "2026-12-20T19:12:59+00:00"
+  },
+  {
+   "id": "gamecentar-9f79a05aac",
+   "store": "gamecentar",
+   "store_name": "Game Centar",
+   "url": "https://www.gamecentar.rs/konzola-sony-playstation-5-pro-2tb-ps5.html",
+   "checked_at": "2026-12-20T19:03:08+00:00",
+   "title": "Konzola Sony PlayStation 5 PRO / PS5 2TB",
+   "availability": "out_of_stock",
+   "price": 118999,
+   "currency": "RSD",
+   "source": "manual-check",
+   "model": "PS5 Pro",
+   "bundle": false,
+   "first_seen": "2026-12-20T18:10:00+00:00",
+   "changed_at": "2026-12-20T18:10:00+00:00",
+   "availability_error": "HTTP 403",
+   "last_error": "HTTP 403",
+   "last_attempt_at": "2026-12-20T19:12:45+00:00"
+  },
+  {
+   "id": "tehnomanija-1934fb73db",
+   "store": "tehnomanija",
+   "store_name": "Tehnomanija",
+   "url": "https://www.tehnomanija.rs/it-gaming/konzole-i-gaming/konzole/konzola-playstation-5-pro-1205847",
+   "checked_at": "2026-12-20T19:02:34+00:00",
+   "title": "Konzola PlayStation 5 Pro",
+   "availability": "out_of_stock",
+   "price": 104999,
+   "currency": "RSD",
+   "source": "manual-check",
+   "model": "PS5 Pro",
+   "bundle": false,
+   "first_seen": "2026-12-20T18:10:00+00:00",
+   "changed_at": "2026-12-20T18:10:00+00:00",
+   "availability_error": "HTTP 403",
+   "last_error": "HTTP 403",
+   "last_attempt_at": "2026-12-20T19:12:13+00:00"
+  }
+ ]
+}
