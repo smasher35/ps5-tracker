@@ -1,0 +1,48 @@
+{
+ "events": [
+  {
+   "ts": "2026-12-20T18:10:00+00:00",
+   "id": "computerland-8d8f8af6dd",
+   "store": "computerland",
+   "title": "Playstation PS5 Pro 2TB + FC 26",
+   "model": "PS5 Pro",
+   "availability": "out_of_stock",
+   "prev_availability": null,
+   "price": 104999,
+   "prev_price": null
+  },
+  {
+   "ts": "2026-12-20T18:10:00+00:00",
+   "id": "computerland-272253a339",
+   "store": "computerland",
+   "title": "PlayStation PS5 Slim 1TB + Spider-Man Miles Morales+007 First Light+Blood of Dawnwalker+DualSense",
+   "model": "PS5 Standard (disc)",
+   "availability": "in_stock",
+   "prev_availability": null,
+   "price": 158999,
+   "prev_price": null
+  },
+  {
+   "ts": "2026-12-20T18:10:00+00:00",
+   "id": "tehnomedia-f5501cb65d",
+   "store": "tehnomedia",
+   "title": "Sony PlayStation 5 Slim + DualSense White",
+   "model": "PS5 Standard (disc)",
+   "availability": "not_listed",
+   "prev_availability": null,
+   "price": null,
+   "prev_price": null
+  },
+  {
+   "ts": "2026-12-20T18:47:51+00:00",
+   "id": "computerland-f3f6067f33",
+   "store": "computerland",
+   "title": "PlayStation PS5 Slim 1TB+Spider-Man MM+007 First Light+Blood of Dawnwalker+DualSense+Brook Wingman",
+   "model": "PS5 Standard (disc)",
+   "availability": "in_stock",
+   "prev_availability": null,
+   "price": 158999.0,
+   "prev_price": null
+  }
+ ]
+}

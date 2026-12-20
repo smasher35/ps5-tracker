@@ -1,0 +1,111 @@
+{
+ "runner": "github",
+ "updated_at": "2026-12-20T19:16:36+00:00",
+ "stores": [
+  {
+   "id": "winwin",
+   "name": "WinWin",
+   "url": "https://www.winwin.rs",
+   "runner": "github",
+   "ok": true,
+   "errors": [],
+   "consecutive_failures": 0,
+   "products_found": 0,
+   "checked_at": "2026-12-20T19:15:53+00:00",
+   "last_ok_at": "2026-12-20T19:15:53+00:00"
+  },
+  {
+   "id": "computerland",
+   "name": "ComputerLand",
+   "url": "https://www.computerland.rs",
+   "runner": "github",
+   "ok": true,
+   "errors": [],
+   "consecutive_failures": 0,
+   "products_found": 3,
+   "checked_at": "2026-12-20T19:16:21+00:00",
+   "last_ok_at": "2026-12-20T19:16:21+00:00"
+  },
+  {
+   "id": "tehnomedia",
+   "name": "Tehnomedia",
+   "url": "https://www.tehnomedia.rs",
+   "runner": "github",
+   "ok": true,
+   "errors": [],
+   "consecutive_failures": 0,
+   "products_found": 1,
+   "checked_at": "2026-12-20T19:16:36+00:00",
+   "last_ok_at": "2026-12-20T19:16:36+00:00"
+  }
+ ],
+ "products": [
+  {
+   "id": "computerland-272253a339",
+   "store": "computerland",
+   "store_name": "ComputerLand",
+   "url": "https://www.computerland.rs/product/playstation-ps5-slim-1tb-spider-man-miles-morales-007-first-light-blood-of-dawnwalker-dualsense/122858/",
+   "checked_at": "2026-12-20T19:16:06+00:00",
+   "title": "PlayStation PS5 Slim 1TB + Spider-Man Miles Morales+007 First Light+Blood of Dawnwalker+DualSense",
+   "availability": "in_stock",
+   "price": 158999.0,
+   "currency": "RSD",
+   "source": "jsonld",
+   "jsonld_availability": "in_stock",
+   "model": "PS5 Standard (disc)",
+   "bundle": true,
+   "first_seen": "2026-12-20T18:10:00+00:00",
+   "changed_at": "2026-12-20T18:10:00+00:00",
+   "last_in_stock": "2026-12-20T19:16:06+00:00"
+  },
+  {
+   "id": "computerland-f3f6067f33",
+   "store": "computerland",
+   "store_name": "ComputerLand",
+   "url": "https://www.computerland.rs/product/playstation-ps5-slim-1tb-spider-man-mm-007-first-light-blood-of-dawnwalker-dualsense-brook-wingman/122859/",
+   "checked_at": "2026-12-20T19:16:14+00:00",
+   "title": "PlayStation PS5 Slim 1TB+Spider-Man MM+007 First Light+Blood of Dawnwalker+DualSense+Brook Wingman",
+   "availability": "in_stock",
+   "price": 158999.0,
+   "currency": "RSD",
+   "source": "jsonld",
+   "jsonld_availability": "in_stock",
+   "model": "PS5 Standard (disc)",
+   "bundle": true,
+   "first_seen": "2026-12-20T18:47:30+00:00",
+   "changed_at": "2026-12-20T18:47:30+00:00",
+   "last_in_stock": "2026-12-20T19:16:14+00:00"
+  },
+  {
+   "id": "computerland-8d8f8af6dd",
+   "store": "computerland",
+   "store_name": "ComputerLand",
+   "url": "https://www.computerland.rs/product/playstation-ps5-pro-2tb-fc-26/110281/",
+   "checked_at": "2026-12-20T19:16:01+00:00",
+   "title": "Playstation PS5 Pro 2TB + FC 26",
+   "availability": "out_of_stock",
+   "price": 104999.0,
+   "currency": "RSD",
+   "source": "label",
+   "jsonld_availability": "in_stock",
+   "model": "PS5 Pro",
+   "bundle": true,
+   "first_seen": "2026-12-20T18:10:00+00:00",
+   "changed_at": "2026-12-20T18:10:00+00:00"
+  },
+  {
+   "id": "tehnomedia-f5501cb65d",
+   "store": "tehnomedia",
+   "store_name": "Tehnomedia",
+   "url": "https://www.tehnomedia.rs/proizvod/sony-playstation-5-slim--dualsense-white",
+   "checked_at": "2026-12-20T19:16:30+00:00",
+   "title": "sony-playstation-5-slim--dualsense-white",
+   "availability": "not_listed",
+   "price": null,
+   "model": "PS5 Standard (disc)",
+   "bundle": false,
+   "first_seen": "2026-12-20T18:10:00+00:00",
+   "changed_at": "2026-12-20T18:10:00+00:00"
+  }
+ ]
+}
