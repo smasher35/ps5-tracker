@@ -5,7 +5,8 @@
 #   product_urls:   specific product pages to always check (paste links here; anything after "?" is ignored)
 #   product_link_pattern: regex a link must match to count as a product page on that store
 #   runner:         where the check runs: 'github' (GitHub Actions, 24/7) or 'local' (your PC, run_local.ps1).
-#                   Gigatron, Tehnomanija and Game Centar block GitHub's servers (HTTP 403), so they run locally.
+#                   Gigatron blocks GitHub's servers (HTTP 403), so it runs locally.
+#   enabled:        false = don't check this store at all.
 #   stock_selector: CSS selector of the visible stock label on a product page. It beats the page's
 #                   schema.org data, because some stores publish "InStock" there even when the page
 #                   says "Nema na stanju". Leave it out to use the schema.org data.
@@ -34,6 +35,9 @@ stores:
 
   - id: tehnomanija
     runner: local
+    # Off: Tehnomanija refuses automated visits to product pages (HTTP 403), even from a home connection.
+    # Same company and catalog as WinWin, so its stock is covered by the WinWin entry below.
+    enabled: false
     name: Tehnomanija
     url: https://www.tehnomanija.rs
     category_urls:
@@ -51,10 +55,15 @@ stores:
       - https://www.winwin.rs/it-gaming/konzole-i-gaming/konzole
     product_link_pattern: '^https://www\.winwin\.rs/it-gaming/konzole-i-gaming/[a-z0-9\-/]+-\d+$'
     stock_selector: '.product-info-main .stock, .product-info-stock-sku .stock'
-    product_urls: []
+    product_urls:
+      - https://www.winwin.rs/it-gaming/konzole-i-gaming/konzole/konzola-playstation-5-pro-1205847
 
   - id: gamecentar
     runner: local
+    # Off: Game Centar refuses automated visits to product pages (HTTP 403), and its category page
+    # shows stale "Na stanju" labels, so there's no reliable way to check it. Use the store's own
+    # stock notifications on its website instead.
+    enabled: false
     name: Game Centar
     url: https://www.gamecentar.rs
     category_urls:

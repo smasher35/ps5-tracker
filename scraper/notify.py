@@ -54,10 +54,22 @@ def send_gmail(subject, text, html):
     msg["To"] = to
     msg.set_content(text)
     msg.add_alternative(html, subtype="html")
-    with smtplib.SMTP_SSL("smtp.gmail.com", 465, context=ssl.create_default_context()) as s:
-        s.login(user, pwd)
-        s.send_message(msg, to_addrs=[a.strip() for a in to.split(",") if a.strip()])
-    return "gmail: sent"
+    rcpt = [a.strip() for a in to.split(",") if a.strip()]
+    ctx = ssl.create_default_context()
+    try:  # port 465 (SSL) first...
+        with smtplib.SMTP_SSL("smtp.gmail.com", 465, context=ctx, timeout=30) as s:
+            s.login(user, pwd)
+            s.send_message(msg, to_addrs=rcpt)
+        return "gmail: sent (465)"
+    except smtplib.SMTPAuthenticationError:
+        raise  # wrong address/app password: trying another port won't help
+    except (smtplib.SMTPException, OSError) as first:
+        # ...then 587 (STARTTLS), which antivirus mail shields and some networks leave alone
+        with smtplib.SMTP("smtp.gmail.com", 587, timeout=30) as s:
+            s.starttls(context=ctx)
+            s.login(user, pwd)
+            s.send_message(msg, to_addrs=rcpt)
+        return f"gmail: sent (587, after 465 failed: {first.__class__.__name__})"
 
 
 def send_telegram(subject, text):

@@ -212,7 +212,14 @@ def scrape_store(page, robots, store, settings, known_urls):
         polite_pause(settings)
 
     results = []
+    blocked_at = None
     for url, listing_title in candidates.items():
+        if blocked_at:  # the store just refused us: stop requesting pages, keep the old readings for the rest
+            results.append({"id": pid(store["id"], url), "store": store["id"], "store_name": store["name"],
+                            "url": url, "checked_at": now_iso(), "title": listing_title or url,
+                            "availability": "error", "price": None, "error": f"skipped after {blocked_at}",
+                            **classify(listing_title or "")})
+            continue
         if not robots.allowed(url):
             errors.append(f"robots.txt disallows {url}")
             continue
@@ -224,6 +231,9 @@ def scrape_store(page, robots, store, settings, known_urls):
                 rec.update(title=listing_title or url.rsplit("/", 1)[-1], availability="not_listed", price=None)
             elif status >= 400:
                 rec.update(title=listing_title or url, availability="error", price=None, error=f"HTTP {status}")
+                errors.append(f"product {url} -> HTTP {status}")
+                if status in (403, 429):
+                    blocked_at = f"HTTP {status}"
             else:
                 rec.update(read_product(page, store.get("stock_selector")))
             if rec.get("availability") not in ("not_listed", "error") and not is_ps5_console(rec["title"]) \
@@ -232,7 +242,8 @@ def scrape_store(page, robots, store, settings, known_urls):
                 polite_pause(settings)
                 continue
             rec.update(classify(rec["title"]))
-            log.append(f"  {rec['availability']:<12} {rec.get('price')}  {rec['title']}")
+            extra = f"  ({rec['error']})" if rec.get("error") else ""
+            log.append(f"  {rec['availability']:<12} {rec.get('price')}  {rec['title']}{extra}")
         except Exception as exc:
             rec.update(title=listing_title or url, availability="error", price=None,
                        error=f"{exc.__class__.__name__}: {exc}"[:300], **classify(listing_title or ""))
@@ -257,7 +268,7 @@ def main():
 
     cfg = yaml.safe_load((ROOT / "config" / "stores.yaml").read_text(encoding="utf-8"))
     settings = cfg.get("settings", {})
-    stores = [s for s in cfg["stores"] if s.get("runner", "github") == runner]
+    stores = [s for s in cfg["stores"] if s.get("runner", "github") == runner and s.get("enabled", True)]
     if not stores:
         sys.exit(f"No stores have runner: {runner} in config/stores.yaml")
     store_ids = {s["id"] for s in stores}

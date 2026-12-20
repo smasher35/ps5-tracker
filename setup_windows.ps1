@@ -5,20 +5,35 @@ $ErrorActionPreference = "Stop"
 Set-Location -Path $PSScriptRoot
 
 Write-Host "1/5 Checking Python and Git..." -ForegroundColor Cyan
-foreach ($cmd in @("python", "git")) {
-    if (-not (Get-Command $cmd -ErrorAction SilentlyContinue)) {
-        Write-Host "  '$cmd' was not found. Install it first (see the README), then run this again." -ForegroundColor Red
-        exit 1
+if (-not (Get-Command git -ErrorAction SilentlyContinue)) {
+    Write-Host "  Git was not found. Install it (winget install -e --id Git.Git), reopen PowerShell, run this again." -ForegroundColor Red
+    exit 1
+}
+# Playwright needs Python 3.10-3.13 (newer versions like 3.14 can't install it yet), so prefer 3.12 via the py launcher.
+$py = $null
+foreach ($v in @("3.12", "3.13", "3.11")) {
+    if (Get-Command py -ErrorAction SilentlyContinue) {
+        & py "-$v" --version *> $null
+        if ($LASTEXITCODE -eq 0) { $py = @("py", "-$v"); break }
     }
 }
-python --version
+if (-not $py) {
+    Write-Host "  Python 3.12 was not found. Install it (winget install -e --id Python.Python.3.12), reopen PowerShell, run this again." -ForegroundColor Red
+    exit 1
+}
+& $py[0] $py[1] --version
 git --version
+function Check($what) { if ($LASTEXITCODE -ne 0) { Write-Host "  FAILED: $what (see the messages above)" -ForegroundColor Red; exit 1 } }
 
 Write-Host "2/5 Installing the scraper (Python packages + Chromium, ~150 MB)..." -ForegroundColor Cyan
-if (-not (Test-Path ".venv")) { python -m venv .venv }
+if (Test-Path ".venv") {
+    & ".\.venv\Scripts\python.exe" -c "import sys; sys.exit(0 if (3,10) <= sys.version_info[:2] <= (3,13) else 1)" 2>$null
+    if ($LASTEXITCODE -ne 0) { Write-Host "  Removing old .venv (wrong Python version)"; Remove-Item -Recurse -Force ".venv" }
+}
+if (-not (Test-Path ".venv")) { & $py[0] $py[1] -m venv .venv; Check "creating .venv" }
 & ".\.venv\Scripts\python.exe" -m pip install --upgrade pip --quiet
-& ".\.venv\Scripts\python.exe" -m pip install -r requirements.txt --quiet
-& ".\.venv\Scripts\python.exe" -m playwright install chromium
+& ".\.venv\Scripts\python.exe" -m pip install -r requirements.txt --quiet; Check "installing Python packages"
+& ".\.venv\Scripts\python.exe" -m playwright install chromium; Check "downloading Chromium"
 
 Write-Host "3/5 Alert settings (.env)..." -ForegroundColor Cyan
 if (-not (Test-Path ".env")) {
