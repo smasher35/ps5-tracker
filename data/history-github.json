@@ -43,6 +43,17 @@
    "prev_availability": null,
    "price": 158999.0,
    "prev_price": null
+  },
+  {
+   "ts": "2026-12-20T19:38:21+00:00",
+   "id": "winwin-681524fe90",
+   "store": "winwin",
+   "title": "Konzola PlayStation 5 Pro",
+   "model": "PS5 Pro",
+   "availability": "out_of_stock",
+   "prev_availability": null,
+   "price": null,
+   "prev_price": null
   }
  ]
 }
