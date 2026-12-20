@@ -1,0 +1,77 @@
+# Stores and pages to watch.
+#
+# For each store:
+#   category_urls:  listing pages scanned for PS5 consoles (new models and bundles are picked up automatically)
+#   product_urls:   specific product pages to always check (paste links here; anything after "?" is ignored)
+#   product_link_pattern: regex a link must match to count as a product page on that store
+#   stock_selector: CSS selector of the visible stock label on a product page. It beats the page's
+#                   schema.org data, because some stores publish "InStock" there even when the page
+#                   says "Nema na stanju". Leave it out to use the schema.org data.
+#
+# Only public category/product pages are used (no search pages), robots.txt is checked before each page,
+# and there is a 4–8 s pause between page loads.
+
+settings:
+  delay_seconds: [4, 8]
+  page_timeout_ms: 45000
+  notify_on_first_run: false   # no alerts for things already in stock the very first time it runs
+  store_failure_alert_after: 3 # alert if a store fails this many runs in a row (layout change / blocking)
+
+stores:
+  - id: gigatron
+    name: Gigatron
+    url: https://gigatron.rs
+    # Gigatron removes sold-out consoles from the site (their pages return 404 -> "not listed").
+    category_urls:
+      - https://gigatron.rs/gaming/konzole-za-igranje/playstation
+    product_link_pattern: '^https://gigatron\.rs/proizvod/[a-z0-9\-]+$'
+    product_urls: []
+
+  - id: tehnomanija
+    name: Tehnomanija
+    url: https://www.tehnomanija.rs
+    category_urls:
+      - https://www.tehnomanija.rs/it-gaming/konzole-i-gaming/konzole
+    product_link_pattern: '^https://www\.tehnomanija\.rs/it-gaming/konzole-i-gaming/[a-z0-9\-/]+-\d+$'
+    stock_selector: '.product-info-main .stock, .product-info-stock-sku .stock'
+    product_urls:
+      - https://www.tehnomanija.rs/it-gaming/konzole-i-gaming/konzole/konzola-playstation-5-pro-1205847
+
+  - id: winwin
+    name: WinWin
+    url: https://www.winwin.rs
+    category_urls:
+      - https://www.winwin.rs/it-gaming/konzole-i-gaming/konzole
+    product_link_pattern: '^https://www\.winwin\.rs/it-gaming/konzole-i-gaming/[a-z0-9\-/]+-\d+$'
+    stock_selector: '.product-info-main .stock, .product-info-stock-sku .stock'
+    product_urls: []
+
+  - id: gamecentar
+    name: Game Centar
+    url: https://www.gamecentar.rs
+    category_urls:
+      - https://www.gamecentar.rs/konzole/ps5-konzole.html
+    product_link_pattern: '^https://www\.gamecentar\.rs/[a-z0-9\-]+\.html$'
+    stock_selector: '.product-info-main .stock, .product-info-stock-sku .stock'
+    product_urls:
+      - https://www.gamecentar.rs/konzola-sony-playstation-5-pro-2tb-ps5.html
+
+  - id: computerland
+    name: ComputerLand
+    url: https://www.computerland.rs
+    category_urls:
+      - https://www.computerland.rs/category/playstation-5-konzole/3672/
+    product_link_pattern: '^https://www\.computerland\.rs/product/[a-z0-9\-]+/\d+/$'
+    stock_selector: '[class*="cln-stock-label"]'
+    product_urls:
+      - https://www.computerland.rs/product/playstation-ps5-pro-2tb-fc-26/110281/
+
+  - id: tehnomedia
+    name: Tehnomedia
+    url: https://www.tehnomedia.rs
+    # Like Gigatron, sold-out products disappear (404). The PS5 Slim link from Paulo's friend is already gone.
+    category_urls:
+      - https://www.tehnomedia.rs/it-i-gaming/konzole
+    product_link_pattern: '^https://www\.tehnomedia\.rs/proizvod/[a-z0-9\-]+$'
+    product_urls:
+      - https://www.tehnomedia.rs/proizvod/sony-playstation-5-slim--dualsense-white

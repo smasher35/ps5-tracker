@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PS5 Stock · Serbia</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎮</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<script src="config.js"></script>
+<style>
+  :root {
+    --bg: #0d0f14; --surface-1: #151821; --surface-2: #1c202b; --line: #262b38;
+    --text-primary: #eef0f5; --text-secondary: #9aa1b2; --text-muted: #6b7286;
+    --accent: #338ced;
+    --good: #0aac23; --warning: #fbb315; --serious: #f18a59; --critical: #dc3c3d; --neutral: #6b7286;
+    --radius: 14px;
+    color-scheme: dark;
+  }
+  @media (prefers-color-scheme: light) {
+    :root:where(:not([data-theme="dark"])) {
+      --bg: #f4f5f8; --surface-1: #ffffff; --surface-2: #f6f7fa; --line: #e3e6ed;
+      --text-primary: #191919; --text-secondary: #5e6472; --text-muted: #8a90a0; --accent: #257de0;
+      color-scheme: light;
+    }
+  }
+  :root[data-theme="light"] {
+    --bg: #f4f5f8; --surface-1: #ffffff; --surface-2: #f6f7fa; --line: #e3e6ed;
+    --text-primary: #191919; --text-secondary: #5e6472; --text-muted: #8a90a0; --accent: #257de0;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text-primary);
+         font: 14px/1.45 Inter, system-ui, -apple-system, Segoe UI, sans-serif; }
+  a { color: inherit; }
+  .wrap { max-width: 1280px; margin: 0 auto; padding: 28px 24px 60px; }
+
+  header { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 24px; }
+  .logo { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center;
+          background: linear-gradient(135deg, #1e4fd8, #338ced); font-size: 22px; }
+  h1 { font-size: 22px; margin: 0; letter-spacing: -.01em; }
+  .sub { color: var(--text-secondary); font-size: 13px; }
+  .hdr-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+  .live { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px;
+          background: var(--surface-1); border: 1px solid var(--line); font-size: 13px; color: var(--text-secondary); }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--good); box-shadow: 0 0 0 3px color-mix(in srgb, var(--good) 25%, transparent); }
+  .dot.stale { background: var(--warning); box-shadow: 0 0 0 3px color-mix(in srgb, var(--warning) 25%, transparent); }
+  .btn { background: var(--surface-1); border: 1px solid var(--line); color: var(--text-primary); border-radius: 10px;
+         padding: 7px 12px; cursor: pointer; font: inherit; font-size: 13px; }
+  .btn:hover { border-color: var(--accent); }
+
+  .banner { border-radius: var(--radius); padding: 14px 18px; margin-bottom: 18px; display: none;
+            border: 1px solid color-mix(in srgb, var(--good) 45%, transparent);
+            background: color-mix(in srgb, var(--good) 12%, var(--surface-1)); }
+  .banner.show { display: block; }
+  .banner b { color: var(--text-primary); }
+  .banner.err { border-color: color-mix(in srgb, var(--critical) 45%, transparent);
+                background: color-mix(in srgb, var(--critical) 10%, var(--surface-1)); }
+
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 18px; }
+  .kpi { background: var(--surface-1); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; }
+  .kpi .label { color: var(--text-secondary); font-size: 12px; text-transform: uppercase; letter-spacing: .06em; }
+  .kpi .value { font-size: 30px; font-weight: 700; margin-top: 6px; letter-spacing: -.02em; }
+  .kpi .note { color: var(--text-muted); font-size: 12px; margin-top: 2px; min-height: 17px; }
+
+  .card { background: var(--surface-1); border: 1px solid var(--line); border-radius: var(--radius); margin-bottom: 18px; }
+  .card h2 { font-size: 15px; margin: 0; padding: 16px 18px 0; }
+  .card .card-sub { color: var(--text-muted); font-size: 12px; padding: 2px 18px 0; }
+
+  .matrix { width: 100%; border-collapse: separate; border-spacing: 0; margin-top: 10px; }
+  .matrix th, .matrix td { padding: 12px 14px; text-align: left; border-top: 1px solid var(--line); }
+  .matrix thead th { border-top: none; color: var(--text-secondary); font-weight: 500; font-size: 12px; }
+  .matrix tbody th { font-weight: 600; white-space: nowrap; }
+  .cell { display: flex; flex-direction: column; gap: 3px; cursor: pointer; border-radius: 10px; padding: 6px 8px; margin: -6px -8px; }
+  .cell:hover { background: var(--surface-2); }
+  .cell .price { font: 500 12px 'JetBrains Mono', monospace; color: var(--text-secondary); }
+
+  .pill { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; white-space: nowrap;
+          padding: 3px 9px 3px 7px; border-radius: 999px; border: 1px solid; width: fit-content; }
+  .pill .ic { width: 14px; height: 14px; border-radius: 50%; display: grid; place-items: center; font-size: 9px; color: #fff; }
+  .s-in_stock { color: var(--good); border-color: color-mix(in srgb, var(--good) 40%, transparent); background: color-mix(in srgb, var(--good) 10%, transparent); }
+  .s-in_stock .ic { background: var(--good); }
+  .s-out_of_stock { color: var(--critical); border-color: color-mix(in srgb, var(--critical) 35%, transparent); background: color-mix(in srgb, var(--critical) 8%, transparent); }
+  .s-out_of_stock .ic { background: var(--critical); }
+  .s-preorder { color: var(--warning); border-color: color-mix(in srgb, var(--warning) 40%, transparent); background: color-mix(in srgb, var(--warning) 10%, transparent); }
+  .s-preorder .ic { background: var(--warning); color: #191919; }
+  .s-not_listed, .s-none { color: var(--text-muted); border-color: var(--line); background: transparent; }
+  .s-not_listed .ic, .s-none .ic { background: var(--neutral); }
+  .s-unknown, .s-error { color: var(--serious); border-color: color-mix(in srgb, var(--serious) 40%, transparent); background: color-mix(in srgb, var(--serious) 8%, transparent); }
+  .s-unknown .ic, .s-error .ic { background: var(--serious); color: #191919; }
+
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 14px 18px 4px; }
+  .chip { border: 1px solid var(--line); background: var(--surface-2); color: var(--text-secondary); border-radius: 999px;
+          padding: 5px 12px; font: inherit; font-size: 12.5px; cursor: pointer; }
+  .chip.on { background: color-mix(in srgb, var(--accent) 16%, var(--surface-1)); color: var(--text-primary); border-color: var(--accent); }
+  .sep { width: 1px; height: 20px; background: var(--line); margin: 0 4px; }
+  .search { margin-left: auto; background: var(--surface-2); border: 1px solid var(--line); color: var(--text-primary);
+            border-radius: 10px; padding: 6px 10px; font: inherit; font-size: 13px; min-width: 200px; }
+
+  table.list { width: 100%; border-collapse: collapse; margin-top: 8px; }
+  table.list th { text-align: left; font-weight: 500; color: var(--text-secondary); font-size: 12px; padding: 10px 14px;
+                  border-bottom: 1px solid var(--line); cursor: pointer; user-select: none; white-space: nowrap; }
+  table.list td { padding: 12px 14px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  table.list tr:last-child td { border-bottom: none; }
+  table.list tr.in td { background: color-mix(in srgb, var(--good) 5%, transparent); }
+  .ptitle { font-weight: 500; text-decoration: none; }
+  table.list td:nth-child(2) { min-width: 320px; }
+  .ptitle:hover { color: var(--accent); text-decoration: underline; }
+  .tag { display: inline-block; vertical-align: 1px; font-size: 11px; color: var(--text-secondary); border: 1px solid var(--line);
+         border-radius: 6px; padding: 0 6px; margin-left: 6px; }
+  .mono { font: 500 13px 'JetBrains Mono', monospace; white-space: nowrap; }
+  .muted { color: var(--text-muted); font-size: 12px; }
+  .spark { display: block; }
+  .show-sm { display: none; }
+  #list { overflow-x: auto; }
+  .wrap { overflow-x: hidden; }
+  .empty { padding: 28px 18px; color: var(--text-muted); text-align: center; }
+
+  .two { display: grid; grid-template-columns: 1.4fr 1fr; gap: 18px; }
+  .feed { list-style: none; margin: 8px 0 0; padding: 0 18px 12px; max-height: 420px; overflow: auto; }
+  .feed li { display: grid; grid-template-columns: 92px 1fr; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
+  .feed li:last-child { border-bottom: none; }
+  .stores { padding: 8px 18px 14px; }
+  .store { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
+  .store:last-child { border-bottom: none; }
+  .store .n { margin-left: auto; color: var(--text-muted); font-size: 12px; }
+
+  .tip { position: fixed; pointer-events: none; background: var(--surface-2); border: 1px solid var(--line); color: var(--text-primary);
+         border-radius: 8px; padding: 6px 9px; font-size: 12px; box-shadow: 0 6px 20px rgba(0,0,0,.25); display: none; z-index: 10; }
+  footer { color: var(--text-muted); font-size: 12px; margin-top: 10px; }
+
+  @media (max-width: 900px) {
+    .kpis { grid-template-columns: repeat(2, 1fr); }
+    .two { grid-template-columns: 1fr; }
+    .hide-sm { display: none; }
+    .search { margin-left: 0; width: 100%; }
+    .matrix-wrap { overflow-x: auto; }
+    table.list td:nth-child(2) { min-width: 0; }
+    .show-sm { display: block; margin: 2px 0; }
+    table.list th, table.list td { padding: 10px 8px; }
+    .pill { font-size: 11px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">🎮</div>
+    <div>
+      <h1>PS5 Stock · Serbia</h1>
+      <div class="sub">Every PlayStation 5 model across Serbian online stores</div>
+    </div>
+    <div class="hdr-right">
+      <span class="live"><span class="dot" id="dot"></span><span id="updated">Loading…</span></span>
+      <button class="btn" id="refresh" title="Reload data">↻ Refresh</button>
+      <button class="btn" id="theme" title="Toggle light/dark">Theme</button>
+    </div>
+  </header>
+
+  <div class="banner" id="banner"></div>
+
+  <section class="kpis">
+    <div class="kpi"><div class="label">In stock now</div><div class="value" id="k-in">–</div><div class="note" id="k-in-n"></div></div>
+    <div class="kpi"><div class="label">Lowest price in stock</div><div class="value" id="k-low">–</div><div class="note" id="k-low-n"></div></div>
+    <div class="kpi"><div class="label">Products tracked</div><div class="value" id="k-tracked">–</div><div class="note" id="k-tracked-n"></div></div>
+    <div class="kpi"><div class="label">Stores checked</div><div class="value" id="k-stores">–</div><div class="note" id="k-stores-n"></div></div>
+  </section>
+
+  <section class="card">
+    <h2>Model × store</h2>
+    <div class="card-sub">Best status for each model at each store (bundles included). Click a cell to filter the list.</div>
+    <div class="matrix-wrap"><table class="matrix" id="matrix"></table></div>
+  </section>
+
+  <section class="card">
+    <h2>All products</h2>
+    <div class="filters" id="filters"></div>
+    <div id="list"></div>
+  </section>
+
+  <div class="two">
+    <section class="card">
+      <h2>Recent changes</h2>
+      <div class="card-sub">Stock and price changes, newest first</div>
+      <ul class="feed" id="feed"></ul>
+    </section>
+    <section class="card">
+      <h2>Store health</h2>
+      <div class="card-sub">Did the last check of each store work?</div>
+      <div class="stores" id="stores"></div>
+    </section>
+  </div>
+  <footer id="footer"></footer>
+</div>
+<div class="tip" id="tip"></div>
+
+<script>
+const CFG = Object.assign({ dataBase: "./data/", refreshSeconds: 120, staleAfterMinutes: 120 }, window.PS5_CONFIG || {});
+const MODELS = ["PS5 Standard (disc)", "PS5 Digital", "PS5 Pro"];
+const STATUS = {
+  in_stock:     { label: "In stock",     ic: "✓", rank: 0 },
+  preorder:     { label: "Pre-order",    ic: "!", rank: 1 },
+  out_of_stock: { label: "Out of stock", ic: "✕", rank: 2 },
+  unknown:      { label: "Unknown",      ic: "?", rank: 3 },
+  error:        { label: "Check failed", ic: "!", rank: 4 },
+  not_listed:   { label: "Not listed",   ic: "–", rank: 5 },
+  none:         { label: "None listed",  ic: "–", rank: 6 },
+};
+const state = { latest: null, history: [], status: "all", model: "all", store: "all", noBundles: false, q: "", sort: "status", dir: 1 };
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const rsd = v => v == null ? "–" : new Intl.NumberFormat("sr-RS").format(Math.round(v)) + " RSD";
+const pill = s => { const m = STATUS[s] || STATUS.unknown; return `<span class="pill s-${s in STATUS ? s : "unknown"}"><span class="ic">${m.ic}</span>${m.label}</span>`; };
+function ago(iso) {
+  if (!iso) return "–";
+  const s = (Date.now() - new Date(iso)) / 1000;
+  if (s < 60) return "just now";
+  if (s < 3600) return Math.round(s / 60) + " min ago";
+  if (s < 86400) return Math.round(s / 3600) + " h ago";
+  return Math.round(s / 86400) + " d ago";
+}
+const fmtTime = iso => new Date(iso).toLocaleString("en-GB", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
+
+async function load() {
+  const bust = "?t=" + Math.floor(Date.now() / 60000);
+  try {
+    const [l, h] = await Promise.all([
+      fetch(CFG.dataBase + "latest.json" + bust, { cache: "no-store" }).then(r => { if (!r.ok) throw new Error("latest.json: HTTP " + r.status); return r.json(); }),
+      fetch(CFG.dataBase + "history.json" + bust, { cache: "no-store" }).then(r => r.ok ? r.json() : { events: [] }).catch(() => ({ events: [] })),
+    ]);
+    state.latest = l; state.history = h.events || [];
+    render();
+  } catch (e) {
+    const b = $("banner");
+    b.className = "banner show err";
+    b.innerHTML = `<b>Couldn't load data.</b> ${esc(e.message)}. Check <code>dataBase</code> in <code>config.js</code> (now: ${esc(CFG.dataBase)}).`;
+    $("updated").textContent = "No data";
+  }
+}
+
+function render() {
+  const L = state.latest, P = L.products || [];
+  const stale = (Date.now() - new Date(L.updated_at)) / 60000 > CFG.staleAfterMinutes;
+  $("dot").classList.toggle("stale", stale);
+  $("updated").textContent = (stale ? "Stale · " : "Updated ") + ago(L.updated_at);
+  $("updated").title = fmtTime(L.updated_at);
+
+  const inStock = P.filter(p => p.availability === "in_stock");
+  const banner = $("banner");
+  if (inStock.length) {
+    banner.className = "banner show";
+    banner.innerHTML = `<b>✓ ${inStock.length} PS5 ${inStock.length === 1 ? "product is" : "products are"} in stock:</b> ` +
+      inStock.slice(0, 4).map(p => `<a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.title)}</a> at ${esc(p.store_name)} (${rsd(p.price)})`).join(" · ") +
+      (inStock.length > 4 ? ` and ${inStock.length - 4} more` : "");
+  } else { banner.className = "banner"; }
+
+  $("k-in").textContent = inStock.length;
+  $("k-in-n").textContent = inStock.length ? [...new Set(inStock.map(p => p.store_name))].join(", ") : "Nothing available right now";
+  const cheapest = inStock.filter(p => p.price).sort((a, b) => a.price - b.price)[0];
+  $("k-low").textContent = cheapest ? new Intl.NumberFormat("sr-RS").format(cheapest.price) : "–";
+  $("k-low-n").textContent = cheapest ? `RSD · ${cheapest.model}${cheapest.bundle ? " bundle" : ""} · ${cheapest.store_name}` : "";
+  $("k-tracked").textContent = P.length;
+  $("k-tracked-n").textContent = MODELS.map(m => `${P.filter(p => p.model === m).length} ${m.replace("PS5 ", "").replace(" (disc)", "")}`).join(" · ");
+  const stores = L.stores || [];
+  $("k-stores").textContent = `${stores.filter(s => s.ok).length}/${stores.length}`;
+  $("k-stores-n").textContent = stores.some(s => !s.ok) ? "Problems: " + stores.filter(s => !s.ok).map(s => s.name).join(", ") : "All checks working";
+
+  renderMatrix(); renderFilters(); renderList(); renderFeed(); renderStores();
+  $("footer").innerHTML = `Data from public product pages, checked about every 30 min. Prices in RSD. Always confirm on the store's site before buying.`;
+}
+
+function renderMatrix() {
+  const L = state.latest, P = L.products || [], stores = L.stores || [];
+  let html = `<thead><tr><th></th>${stores.map(s => `<th>${esc(s.name)}</th>`).join("")}</tr></thead><tbody>`;
+  for (const m of MODELS) {
+    html += `<tr><th>${esc(m)}</th>`;
+    for (const s of stores) {
+      const items = P.filter(p => p.model === m && p.store === s.id);
+      let best = "none", price = null;
+      if (items.length) {
+        best = items.map(p => p.availability).sort((a, b) => (STATUS[a]?.rank ?? 9) - (STATUS[b]?.rank ?? 9))[0];
+        const pool = items.filter(p => p.availability === best && p.price);
+        price = pool.length ? Math.min(...pool.map(p => p.price)) : null;
+      }
+      html += `<td><div class="cell" data-model="${esc(m)}" data-store="${esc(s.id)}" title="${items.length} product(s)">${pill(best)}<span class="price">${price ? (items.length > 1 ? "from " : "") + rsd(price) : "&nbsp;"}</span></div></td>`;
+    }
+    html += `</tr>`;
+  }
+  $("matrix").innerHTML = html + "</tbody>";
+  $("matrix").querySelectorAll(".cell").forEach(c => c.onclick = () => {
+    state.model = c.dataset.model; state.store = c.dataset.store; state.status = "all";
+    renderFilters(); renderList(); $("list").scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+}
+
+function renderFilters() {
+  const stores = state.latest.stores || [];
+  const chip = (group, val, label) => `<button class="chip ${state[group] === val ? "on" : ""}" data-g="${group}" data-v="${esc(val)}">${esc(label)}</button>`;
+  $("filters").innerHTML =
+    chip("status", "all", "All") + chip("status", "in_stock", "In stock") + `<span class="sep"></span>` +
+    chip("model", "all", "All models") + MODELS.map(m => chip("model", m, m.replace("PS5 ", ""))).join("") + `<span class="sep"></span>` +
+    `<select class="chip" id="storeSel"><option value="all">All stores</option>${stores.map(s => `<option value="${esc(s.id)}" ${state.store === s.id ? "selected" : ""}>${esc(s.name)}</option>`).join("")}</select>` +
+    `<button class="chip ${state.noBundles ? "on" : ""}" id="nb">Hide bundles</button>` +
+    `<input class="search" id="q" placeholder="Search products…" value="${esc(state.q)}">`;
+  $("filters").querySelectorAll("button[data-g]").forEach(b => b.onclick = () => { state[b.dataset.g] = b.dataset.v; renderFilters(); renderList(); });
+  $("storeSel").onchange = e => { state.store = e.target.value; renderList(); };
+  $("nb").onclick = () => { state.noBundles = !state.noBundles; renderFilters(); renderList(); };
+  $("q").oninput = e => { state.q = e.target.value; renderList(); };
+}
+
+function priceSeries(id) {
+  return state.history.filter(e => e.id === id && e.price != null).map(e => ({ t: new Date(e.ts).getTime(), v: e.price, a: e.availability }));
+}
+function sparkline(p) {
+  const pts = priceSeries(p.id);
+  if (p.price != null && (!pts.length || pts[pts.length - 1].v !== p.price)) pts.push({ t: new Date(p.checked_at).getTime(), v: p.price, a: p.availability });
+  if (pts.length < 2) return "";
+  const W = 90, H = 26, pad = 4;
+  const now = Date.now(); pts.push({ t: now, v: pts[pts.length - 1].v, a: pts[pts.length - 1].a, now: true });
+  const t0 = pts[0].t, t1 = now, vs = pts.map(x => x.v), lo = Math.min(...vs), hi = Math.max(...vs);
+  const x = t => pad + (W - 2 * pad) * ((t - t0) / Math.max(1, t1 - t0));
+  const y = v => hi === lo ? H / 2 : pad + (H - 2 * pad) * (1 - (v - lo) / (hi - lo));
+  let d = `M${x(pts[0].t)},${y(pts[0].v)}`;
+  for (let i = 1; i < pts.length; i++) d += `H${x(pts[i].t)}V${y(pts[i].v)}`;  // step line: price holds until it changes
+  const dots = pts.filter(q => !q.now).map(q => `<circle cx="${x(q.t)}" cy="${y(q.v)}" r="8" fill="transparent" data-tip="${esc(fmtTime(new Date(q.t).toISOString()))} · ${esc(rsd(q.v))}"/>`).join("");
+  return `<svg class="spark" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-label="Price history"><path d="${d}" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round"/>${dots}</svg>`;
+}
+
+function renderList() {
+  let P = (state.latest.products || []).slice();
+  if (state.status !== "all") P = P.filter(p => p.availability === state.status);
+  if (state.model !== "all") P = P.filter(p => p.model === state.model);
+  if (state.store !== "all") P = P.filter(p => p.store === state.store);
+  if (state.noBundles) P = P.filter(p => !p.bundle);
+  if (state.q) { const q = state.q.toLowerCase(); P = P.filter(p => (p.title + " " + p.store_name).toLowerCase().includes(q)); }
+  const key = {
+    status: p => (STATUS[p.availability]?.rank ?? 9) * 1e9 + (p.price || 9e8),
+    price: p => p.price ?? Infinity, store: p => p.store_name, model: p => p.model + p.title,
+    changed: p => -new Date(p.changed_at || 0),
+  }[state.sort];
+  P.sort((a, b) => { const ka = key(a), kb = key(b); return (ka > kb ? 1 : ka < kb ? -1 : 0) * state.dir; });
+
+  if (!P.length) { $("list").innerHTML = `<div class="empty">No products match these filters.</div>`; return; }
+  const th = (k, label, cls = "") => `<th class="${cls}" data-sort="${k}">${label}${state.sort === k ? (state.dir > 0 ? " ↑" : " ↓") : ""}</th>`;
+  $("list").innerHTML = `<table class="list"><thead><tr>${th("status", "Status")}${th("model", "Product")}${th("store", "Store", "hide-sm")}${th("price", "Price", "hide-sm")}<th class="hide-sm">Price history</th>${th("changed", "Changed", "hide-sm")}</tr></thead><tbody>` +
+    P.map(p => `<tr class="${p.availability === "in_stock" ? "in" : ""}">
+      <td>${pill(p.availability)}</td>
+      <td><a class="ptitle" href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.title)}</a>
+          <div class="mono show-sm">${rsd(p.price)}</div><div class="muted">${esc(p.model)}${p.bundle ? '<span class="tag">bundle</span>' : ""}${p.last_in_stock && p.availability !== "in_stock" ? ` · last in stock ${ago(p.last_in_stock)}` : ""}</div></td>
+      <td class="hide-sm">${esc(p.store_name)}</td>
+      <td class="mono hide-sm">${rsd(p.price)}</td>
+      <td class="hide-sm">${sparkline(p)}</td>
+      <td class="hide-sm muted" title="${p.changed_at ? esc(fmtTime(p.changed_at)) : ""}">${ago(p.changed_at)}</td>
+    </tr>`).join("") + `</tbody></table>`;
+  $("list").querySelectorAll("th[data-sort]").forEach(h => h.onclick = () => {
+    if (state.sort === h.dataset.sort) state.dir *= -1; else { state.sort = h.dataset.sort; state.dir = 1; }
+    renderList();
+  });
+}
+
+function renderFeed() {
+  const ev = state.history.slice().sort((a, b) => b.ts.localeCompare(a.ts)).slice(0, 40);
+  const storeName = id => (state.latest.stores || []).find(s => s.id === id)?.name || id;
+  $("feed").innerHTML = ev.length ? ev.map(e => {
+    let what;
+    if (e.prev_availability && e.prev_availability !== e.availability) what = `${pill(e.availability)} <span class="muted">was ${esc((STATUS[e.prev_availability] || {}).label || e.prev_availability)}</span>`;
+    else if (!e.prev_availability) what = `${pill(e.availability)} <span class="muted">first seen</span>`;
+    else what = `<span class="mono">${rsd(e.prev_price)} → ${rsd(e.price)}</span>`;
+    return `<li><span class="muted" title="${esc(fmtTime(e.ts))}">${ago(e.ts)}</span><div>${what}<div>${esc(e.title)}</div><div class="muted">${esc(storeName(e.store))}</div></div></li>`;
+  }).join("") : `<li><span></span><span class="muted">No changes recorded yet.</span></li>`;
+}
+
+function renderStores() {
+  $("stores").innerHTML = (state.latest.stores || []).map(s => `<div class="store">
+    ${pill(s.ok ? "in_stock" : "error").replace("In stock", "OK")}
+    <a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)}</a>
+    <span class="n" title="${esc((s.errors || []).join("\n"))}">${s.products_found} PS5 · ${s.ok ? ago(s.checked_at) : `failed ${s.consecutive_failures}× in a row`}</span>
+  </div>`).join("");
+}
+
+// hover tooltip for sparkline points
+const tip = $("tip");
+document.addEventListener("mousemove", e => {
+  const t = e.target.closest && e.target.closest("[data-tip]");
+  if (!t) { tip.style.display = "none"; return; }
+  tip.textContent = t.dataset.tip; tip.style.display = "block";
+  tip.style.left = (e.clientX + 12) + "px"; tip.style.top = (e.clientY + 12) + "px";
+});
+
+$("refresh").onclick = load;
+$("theme").onclick = () => {
+  const cur = document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+  document.documentElement.dataset.theme = cur === "light" ? "dark" : "light";
+  try { localStorage.setItem("ps5-theme", document.documentElement.dataset.theme); } catch (e) {}
+};
+try { const t = localStorage.getItem("ps5-theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+load();
+setInterval(load, CFG.refreshSeconds * 1000);
+setInterval(() => state.latest && ($("updated").textContent = "Updated " + ago(state.latest.updated_at)), 30000);
+</script>
+</body>
+</html>

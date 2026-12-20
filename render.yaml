@@ -1,0 +1,16 @@
+# Render Blueprint: a free static site for the dashboard.
+# The page reads its data straight from GitHub (see site/config.js), so it only needs to
+# redeploy when the dashboard itself changes — not on every stock check.
+services:
+  - type: web
+    runtime: static
+    name: ps5-stock-dashboard
+    buildCommand: echo "static site, nothing to build"
+    staticPublishPath: ./site
+    buildFilter:
+      paths:
+        - site/**
+    headers:
+      - path: /*
+        name: Cache-Control
+        value: no-cache
