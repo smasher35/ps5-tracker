@@ -5,7 +5,8 @@ It shows the results on a dashboard and sends you an **email (Gmail)** and/or a 
 
 | Part | Where it runs | Cost |
 |---|---|---|
-| Scraper (headless Chrome, every 30 min) | GitHub Actions | free |
+| Scraper for ComputerLand, WinWin, Tehnomedia (every 10 min, 24/7) | GitHub Actions | free |
+| Scraper for Gigatron, Tehnomanija, Game Centar (every 5 min while the PC is on) | your Windows PC (Task Scheduler) | free |
 | Data storage (`data/*.json`, full history in git) | the GitHub repo | free |
 | Dashboard (`site/`) | Render static site | free |
 | Alerts | Gmail SMTP / Telegram bot | free |
@@ -56,6 +57,23 @@ The dashboard refreshes every 2 minutes. It shows a model × store grid, a produ
 
 ---
 
+## The PC side (Gigatron, Tehnomanija, Game Centar)
+These three stores block GitHub's servers (HTTP 403), so they're checked from your home connection instead.
+In `config/stores.yaml`, each store has `runner: github` or `runner: local`. Each side writes its own files
+(`data/latest-github.json`, `data/latest-local.json`, …), so the two never conflict, and the dashboard merges them.
+When the PC is off, those stores show "Not checked" and their last reading is marked as old.
+
+Setup on Windows:
+1. Install Python and Git. In PowerShell:
+   `winget install -e --id Python.Python.3.12` and `winget install -e --id Git.Git`, then **close and reopen** PowerShell.
+2. Get the repo: `cd $HOME` then `git clone https://github.com/smasher35/ps5-tracker.git` then `cd ps5-tracker`
+3. Run `powershell -ExecutionPolicy Bypass -File .\setup_windows.ps1`. It installs everything, opens Notepad so you can fill in
+   `.env` (the same Gmail values as the GitHub secrets), does a test run, and schedules a check every 5 minutes (plus up to 1 min random delay).
+   The first push opens a GitHub sign-in window once.
+
+Logs: `logs\run-local.log`. To stop: `Unregister-ScheduledTask -TaskName 'PS5 stock tracker'`.
+If a store still blocks the PC checks, add `PS5_BROWSER_CHANNEL=msedge` to `.env` to use your installed Edge.
+
 ## How it decides "in stock"
 For every PS5 console product page it finds, the scraper reads:
 1. **The store's visible stock label** (e.g. "Nema na stanju", "Obavesti me kada bude na stanju"). This comes first, because Game Centar and ComputerLand publish *InStock* in their hidden product data even when the page says out of stock.
@@ -75,7 +93,7 @@ Edit `config/stores.yaml`:
 
 ## Limits worth knowing
 - **Bot blocking.** Some stores block automated visitors. Tehnomanija refused plain scripted requests during testing, which is why this uses a real headless Chrome. Stores can also block GitHub's data-center IPs. If that happens, the dashboard's *Store health* box and an alert will tell you. The fix is to run the same script from a home computer or a Raspberry Pi (`pip install -r requirements.txt && python -m playwright install chromium`, then schedule `python scraper/scrape.py` with cron or Task Scheduler and `git push` the `data/` folder), or to register that machine as a GitHub self-hosted runner.
-- **Timing.** GitHub can start scheduled runs a few minutes late, and a restock that sells out within 10 minutes can be missed. For faster checks, change the cron to `*/15`. Please don't go much lower: the stores are doing you a favor.
+- **Timing.** PC stores are checked every 5 min and GitHub stores every 10 min (GitHub often starts these 5–15 min late). A store that answers 403/429 is paused for 10, 20, 40, then 60 minutes so a temporary block doesn't become a ban. Please don't go lower than this.
 - **Being polite.** The tracker checks `robots.txt`, uses only public category and product pages (no search pages), and waits 4–8 seconds between pages. Keep it that way, and read each store's terms of use.
 - **Layout changes.** Store redesigns can break detection. The failure alert is there so you notice.
 - **Inactive repos.** GitHub turns off scheduled workflows in repos with no activity for 60 days. The data commits normally keep the repo active, but if the schedule ever stops, re-enable it under **Actions**.

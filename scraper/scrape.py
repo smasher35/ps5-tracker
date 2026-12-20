@@ -4,9 +4,11 @@ Loads category and product pages in headless Chromium (some stores block plain H
 reads each product's schema.org JSON-LD (offers.availability / price), stores the results in data/,
 and sends an alert when a console becomes available.
 """
+import argparse
 import datetime as dt
 import hashlib
 import json
+import os
 import random
 import re
 import sys
@@ -246,19 +248,53 @@ def scrape_store(page, robots, store, settings, known_urls):
 
 
 def main():
+    ap = argparse.ArgumentParser(description="Check PS5 stock for the stores assigned to one runner.")
+    ap.add_argument("--runner", default=os.getenv("PS5_RUNNER", "github"),
+                    help="which stores to check: those with this 'runner:' value in config/stores.yaml")
+    ap.add_argument("--headed", action="store_true", help="show the browser window (debugging)")
+    args = ap.parse_args()
+    runner = args.runner
+
     cfg = yaml.safe_load((ROOT / "config" / "stores.yaml").read_text(encoding="utf-8"))
     settings = cfg.get("settings", {})
+    stores = [s for s in cfg["stores"] if s.get("runner", "github") == runner]
+    if not stores:
+        sys.exit(f"No stores have runner: {runner} in config/stores.yaml")
+    store_ids = {s["id"] for s in stores}
+
+    # Each runner owns its own files, so GitHub and the home PC never edit the same file.
     DATA.mkdir(exist_ok=True)
-    prev = load_json(LATEST, {"products": []})
+    latest_path, history_path, state_path = (DATA / f"latest-{runner}.json", DATA / f"history-{runner}.json",
+                                             DATA / f"state-{runner}.json")
+    if latest_path.exists():
+        prev = load_json(latest_path, {"products": []})
+        history = load_json(history_path, {"events": []})
+    else:  # first run with split files: start from the old shared files, if any
+        old = load_json(LATEST, {"products": []})
+        prev = {"products": [p for p in old.get("products", []) if p["store"] in store_ids]}
+        history = {"events": [e for e in load_json(HISTORY, {"events": []})["events"] if e["store"] in store_ids]}
     prev_by_id = {p["id"]: p for p in prev.get("products", [])}
-    state = load_json(STATE, {"store_failures": {}, "first_run_done": False})
-    history = load_json(HISTORY, {"events": []})
+    state = load_json(state_path, {"store_failures": {}, "first_run_done": False})
 
     products, store_status, events = [], [], []
     with sync_playwright() as pw:
-        browser = pw.chromium.launch(headless=True, args=["--disable-blink-features=AutomationControlled"])
-        for store in cfg["stores"]:
+        launch = {"headless": not args.headed, "args": ["--disable-blink-features=AutomationControlled"]}
+        channel = os.getenv("PS5_BROWSER_CHANNEL")  # e.g. "chrome" or "msedge" to use the installed browser
+        if channel:
+            launch["channel"] = channel
+        browser = pw.chromium.launch(**launch)
+        for store in stores:
             print(f"== {store['name']}")
+            until = state.setdefault("cooldown_until", {}).get(store["id"])
+            if until and until > now_iso():
+                # The store refused us recently: leave it alone until the cooldown ends.
+                print(f"  cooling down until {until} after being blocked; keeping the last reading")
+                products.extend({**p, "last_attempt_at": now_iso()} for p in prev.get("products", [])
+                                if p["store"] == store["id"])
+                old_st = next((x for x in prev.get("stores", []) if x["id"] == store["id"]), {})
+                store_status.append({**old_st, "id": store["id"], "name": store["name"], "url": store["url"],
+                                     "runner": runner, "ok": False, "cooldown_until": until})
+                continue
             ctx = browser.new_context(user_agent=UA, locale="sr-RS", viewport={"width": 1366, "height": 900})
             page = ctx.new_page()
             known = [p["url"] for p in prev.get("products", []) if p["store"] == store["id"]]
@@ -266,16 +302,17 @@ def main():
             ctx.close()
             print("\n".join(log + [f"  ERROR {e}" for e in errors]))
 
-            # carry forward last good data for products that errored this run
             for r in results:
                 old = prev_by_id.get(r["id"], {})
-                if r["availability"] == "error" and old:
-                    r = {**old, "availability_error": r.get("error"), "checked_at": r["checked_at"]}
+                if r["availability"] == "error":
+                    if not old:
+                        continue  # never read successfully: nothing to show
+                    # Keep the last good reading, with its original checked_at, so the dashboard can tell it's old.
+                    products.append({**old, "last_error": r.get("error"), "last_attempt_at": r["checked_at"]})
+                    continue
                 r["first_seen"] = old.get("first_seen", r["checked_at"])
-                if old.get("availability") != r["availability"]:
-                    r["changed_at"] = r["checked_at"]
-                else:
-                    r["changed_at"] = old.get("changed_at", r["checked_at"])
+                r["changed_at"] = r["checked_at"] if old.get("availability") != r["availability"] \
+                    else old.get("changed_at", r["checked_at"])
                 if r["availability"] == "in_stock":
                     r["last_in_stock"] = r["checked_at"]
                 elif old.get("last_in_stock"):
@@ -284,21 +321,33 @@ def main():
 
             fails = state["store_failures"].get(store["id"], 0) + 1 if failed else 0
             state["store_failures"][store["id"]] = fails
-            threshold = settings.get("store_failure_alert_after", 3)
-            if fails == threshold:
+            blocked = any(re.search(r"HTTP (403|429)", e) for e in errors)
+            if blocked:
+                mins = min(settings.get("cooldown_minutes_max", 60),
+                           settings.get("cooldown_minutes_start", 10) * 2 ** (fails - 1))
+                state["cooldown_until"][store["id"]] = (dt.datetime.now(dt.timezone.utc).replace(microsecond=0)
+                                                        + dt.timedelta(minutes=mins)).isoformat()
+                print(f"  blocked: pausing this store for {mins} min")
+            else:
+                state["cooldown_until"].pop(store["id"], None)
+            if fails == settings.get("store_failure_alert_after", 3):
                 events.append({"kind": "store_failing",
-                               "message": f"{store['name']}: scraping failed {fails} runs in a row "
+                               "message": f"{store['name']}: check failed {fails} runs in a row on {runner} "
                                           f"({'; '.join(errors)[:300]}). The site may have changed or blocked the bot."})
-            store_status.append({"id": store["id"], "name": store["name"], "url": store["url"],
+            last_ok = now_iso() if not failed else \
+                next((s.get("last_ok_at") for s in prev.get("stores", []) if s["id"] == store["id"]), None)
+            store_status.append({"id": store["id"], "name": store["name"], "url": store["url"], "runner": runner,
                                  "ok": not failed, "errors": errors, "consecutive_failures": fails,
-                                 "products_found": len(results), "checked_at": now_iso()})
-
+                                 "products_found": sum(1 for r in results if r["availability"] != "error"),
+                                 "checked_at": now_iso(), "last_ok_at": last_ok})
         browser.close()
 
-    # stock transitions -> alerts + history
+    # stock transitions -> alerts + history (only for fresh readings)
     ts = now_iso()
     first_run = not state.get("first_run_done")
     for p in products:
+        if p.get("last_attempt_at"):
+            continue  # carried-over reading, nothing new
         old = prev_by_id.get(p["id"])
         old_av = old.get("availability") if old else None
         old_price = old.get("price") if old else None
@@ -314,16 +363,16 @@ def main():
     history["events"] = [e for e in history["events"] if e["ts"] >= cutoff]
 
     products.sort(key=lambda p: (p["availability"] != "in_stock", p["model"], p["store"], p.get("price") or 1e12))
-    save_json(LATEST, {"updated_at": ts, "stores": store_status, "products": products})
-    save_json(HISTORY, history)
+    save_json(latest_path, {"runner": runner, "updated_at": ts, "stores": store_status, "products": products})
+    save_json(history_path, history)
     state["first_run_done"] = True
     state["last_run"] = ts
-    save_json(STATE, state)
+    save_json(state_path, state)
 
     for line in notify(events):
         print(line)
-    print(f"done: {len(products)} products, {sum(p['availability'] == 'in_stock' for p in products)} in stock, "
-          f"{len(events)} alert event(s)")
+    print(f"done ({runner}): {len(products)} products, "
+          f"{sum(p['availability'] == 'in_stock' for p in products)} in stock, {len(events)} alert event(s)")
 
 
 if __name__ == "__main__":

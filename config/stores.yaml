@@ -4,21 +4,26 @@
 #   category_urls:  listing pages scanned for PS5 consoles (new models and bundles are picked up automatically)
 #   product_urls:   specific product pages to always check (paste links here; anything after "?" is ignored)
 #   product_link_pattern: regex a link must match to count as a product page on that store
+#   runner:         where the check runs: 'github' (GitHub Actions, 24/7) or 'local' (your PC, run_local.ps1).
+#                   Gigatron, Tehnomanija and Game Centar block GitHub's servers (HTTP 403), so they run locally.
 #   stock_selector: CSS selector of the visible stock label on a product page. It beats the page's
 #                   schema.org data, because some stores publish "InStock" there even when the page
 #                   says "Nema na stanju". Leave it out to use the schema.org data.
 #
 # Only public category/product pages are used (no search pages), robots.txt is checked before each page,
-# and there is a 4–8 s pause between page loads.
+# and there is a 3–6 s pause between page loads. Checks run every 5 min (PC) / 10 min (GitHub).
 
 settings:
-  delay_seconds: [4, 8]
+  delay_seconds: [3, 6]        # random pause between page loads
   page_timeout_ms: 45000
   notify_on_first_run: false   # no alerts for things already in stock the very first time it runs
   store_failure_alert_after: 3 # alert if a store fails this many runs in a row (layout change / blocking)
+  cooldown_minutes_start: 10   # after a 403/429 from a store, leave it alone for 10 min, then 20, 40...
+  cooldown_minutes_max: 60     # ...up to 60 min, until it answers normally again
 
 stores:
   - id: gigatron
+    runner: local
     name: Gigatron
     url: https://gigatron.rs
     # Gigatron removes sold-out consoles from the site (their pages return 404 -> "not listed").
@@ -28,6 +33,7 @@ stores:
     product_urls: []
 
   - id: tehnomanija
+    runner: local
     name: Tehnomanija
     url: https://www.tehnomanija.rs
     category_urls:
@@ -38,6 +44,7 @@ stores:
       - https://www.tehnomanija.rs/it-gaming/konzole-i-gaming/konzole/konzola-playstation-5-pro-1205847
 
   - id: winwin
+    runner: github
     name: WinWin
     url: https://www.winwin.rs
     category_urls:
@@ -47,6 +54,7 @@ stores:
     product_urls: []
 
   - id: gamecentar
+    runner: local
     name: Game Centar
     url: https://www.gamecentar.rs
     category_urls:
@@ -57,6 +65,7 @@ stores:
       - https://www.gamecentar.rs/konzola-sony-playstation-5-pro-2tb-ps5.html
 
   - id: computerland
+    runner: github
     name: ComputerLand
     url: https://www.computerland.rs
     category_urls:
@@ -67,6 +76,7 @@ stores:
       - https://www.computerland.rs/product/playstation-ps5-pro-2tb-fc-26/110281/
 
   - id: tehnomedia
+    runner: github
     name: Tehnomedia
     url: https://www.tehnomedia.rs
     # Like Gigatron, sold-out products disappear (404). The PS5 Slim link from Paulo's friend is already gone.

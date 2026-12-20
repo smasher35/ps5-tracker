@@ -2,7 +2,7 @@ name: Check PS5 stock
 
 on:
   schedule:
-    - cron: "*/30 * * * *"   # every 30 minutes (GitHub may delay scheduled runs by a few minutes)
+    - cron: "*/10 * * * *"   # every 10 minutes (GitHub often starts scheduled runs 5-15 min late anyway)
   workflow_dispatch: {}      # "Run workflow" button for manual runs
 
 permissions:
@@ -15,7 +15,7 @@ concurrency:
 jobs:
   scrape:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
 
@@ -23,6 +23,12 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
+
+      - name: Cache Chromium between runs
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('requirements.txt') }}
 
       - name: Install dependencies
         run: |
@@ -37,7 +43,7 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           DASHBOARD_URL: ${{ vars.DASHBOARD_URL }}
-        run: python scraper/scrape.py
+        run: python scraper/scrape.py --runner github
 
       - name: Commit data
         run: |

@@ -5,5 +5,5 @@
 window.PS5_CONFIG = {
   dataBase: "https://raw.githubusercontent.com/smasher35/ps5-tracker/main/data/",
   refreshSeconds: 120,
-  staleAfterMinutes: 120
+  staleAfterMinutes: 60
 };

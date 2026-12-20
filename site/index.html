@@ -112,6 +112,8 @@
   .muted { color: var(--text-muted); font-size: 12px; }
   .spark { display: block; }
   .show-sm { display: none; }
+  tr.old .pill, .cell.old .pill { opacity: .55; }
+  .warn { color: var(--warning); font-size: 12px; margin-top: 2px; }
   #list { overflow-x: auto; }
   .wrap { overflow-x: hidden; }
   .empty { padding: 28px 18px; color: var(--text-muted); text-align: center; }
@@ -186,7 +188,7 @@
     </section>
     <section class="card">
       <h2>Store health</h2>
-      <div class="card-sub">Did the last check of each store work?</div>
+      <div class="card-sub">Did the last check of each store work? GitHub checks run 24/7; PC checks run while your computer is on.</div>
       <div class="stores" id="stores"></div>
     </section>
   </div>
@@ -195,7 +197,7 @@
 <div class="tip" id="tip"></div>
 
 <script>
-const CFG = Object.assign({ dataBase: "./data/", refreshSeconds: 120, staleAfterMinutes: 120 }, window.PS5_CONFIG || {});
+const CFG = Object.assign({ dataBase: "./data/", refreshSeconds: 120, staleAfterMinutes: 60 }, window.PS5_CONFIG || {});
 const MODELS = ["PS5 Standard (disc)", "PS5 Digital", "PS5 Pro"];
 const STATUS = {
   in_stock:     { label: "In stock",     ic: "✓", rank: 0 },
@@ -221,14 +223,31 @@ function ago(iso) {
 }
 const fmtTime = iso => new Date(iso).toLocaleString("en-GB", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
 
-async function load() {
+const RUNNERS = { github: "GitHub", local: "PC" };
+async function getJSON(name) {
   const bust = "?t=" + Math.floor(Date.now() / 60000);
+  const r = await fetch(CFG.dataBase + name + bust, { cache: "no-store" });
+  if (!r.ok) throw new Error(name + ": HTTP " + r.status);
+  return r.json();
+}
+async function load() {
   try {
-    const [l, h] = await Promise.all([
-      fetch(CFG.dataBase + "latest.json" + bust, { cache: "no-store" }).then(r => { if (!r.ok) throw new Error("latest.json: HTTP " + r.status); return r.json(); }),
-      fetch(CFG.dataBase + "history.json" + bust, { cache: "no-store" }).then(r => r.ok ? r.json() : { events: [] }).catch(() => ({ events: [] })),
-    ]);
-    state.latest = l; state.history = h.events || [];
+    const names = Object.keys(RUNNERS);
+    const latest = (await Promise.all(names.map(n => getJSON(`latest-${n}.json`).catch(() => null)))).filter(Boolean);
+    const hist = (await Promise.all(names.map(n => getJSON(`history-${n}.json`).catch(() => null)))).filter(Boolean);
+    if (!latest.length) {  // before the split: old single file
+      latest.push(await getJSON("latest.json"));
+      hist.push(await getJSON("history.json").catch(() => ({ events: [] })));
+    }
+    const order = ["gigatron", "tehnomanija", "winwin", "gamecentar", "computerland", "tehnomedia"];
+    const stores = latest.flatMap(l => (l.stores || []).map(s => ({ ...s, runner: s.runner || l.runner })))
+      .sort((a, b) => (order.indexOf(a.id) + 99 * (order.indexOf(a.id) < 0)) - (order.indexOf(b.id) + 99 * (order.indexOf(b.id) < 0)));
+    state.latest = {
+      updated_at: latest.map(l => l.updated_at).sort().pop(),
+      runs: latest.map(l => ({ runner: l.runner || "github", updated_at: l.updated_at })),
+      stores, products: latest.flatMap(l => l.products || []),
+    };
+    state.history = hist.flatMap(h => h.events || []);
     render();
   } catch (e) {
     const b = $("banner");
@@ -237,15 +256,17 @@ async function load() {
     $("updated").textContent = "No data";
   }
 }
+const isStale = iso => !iso || (Date.now() - new Date(iso)) / 60000 > CFG.staleAfterMinutes;
+const fresh = p => !isStale(p.checked_at);
 
 function render() {
   const L = state.latest, P = L.products || [];
-  const stale = (Date.now() - new Date(L.updated_at)) / 60000 > CFG.staleAfterMinutes;
-  $("dot").classList.toggle("stale", stale);
-  $("updated").textContent = (stale ? "Stale · " : "Updated ") + ago(L.updated_at);
-  $("updated").title = fmtTime(L.updated_at);
+  const staleRuns = (L.runs || []).filter(r => isStale(r.updated_at));
+  $("dot").classList.toggle("stale", staleRuns.length > 0);
+  $("updated").textContent = "Updated " + ago(L.updated_at) + (staleRuns.length ? ` · ${staleRuns.map(r => RUNNERS[r.runner] || r.runner).join(", ")} offline` : "");
+  $("updated").title = (L.runs || []).map(r => `${RUNNERS[r.runner] || r.runner}: ${fmtTime(r.updated_at)}`).join("\n");
 
-  const inStock = P.filter(p => p.availability === "in_stock");
+  const inStock = P.filter(p => p.availability === "in_stock" && fresh(p));
   const banner = $("banner");
   if (inStock.length) {
     banner.className = "banner show";
@@ -262,11 +283,12 @@ function render() {
   $("k-tracked").textContent = P.length;
   $("k-tracked-n").textContent = MODELS.map(m => `${P.filter(p => p.model === m).length} ${m.replace("PS5 ", "").replace(" (disc)", "")}`).join(" · ");
   const stores = L.stores || [];
-  $("k-stores").textContent = `${stores.filter(s => s.ok).length}/${stores.length}`;
-  $("k-stores-n").textContent = stores.some(s => !s.ok) ? "Problems: " + stores.filter(s => !s.ok).map(s => s.name).join(", ") : "All checks working";
+  const good = stores.filter(s => s.ok && !isStale(s.checked_at)), bad = stores.filter(s => !good.includes(s));
+  $("k-stores").textContent = `${good.length}/${stores.length}`;
+  $("k-stores-n").textContent = bad.length ? "Not up to date: " + bad.map(s => s.name).join(", ") : "All checks working";
 
   renderMatrix(); renderFilters(); renderList(); renderFeed(); renderStores();
-  $("footer").innerHTML = `Data from public product pages, checked about every 30 min. Prices in RSD. Always confirm on the store's site before buying.`;
+  $("footer").innerHTML = `Data from public product pages, checked every 5 min from the PC (while it's on) and every 10 min from GitHub. Prices in RSD. Always confirm on the store's site before buying.`;
 }
 
 function renderMatrix() {
@@ -277,12 +299,16 @@ function renderMatrix() {
     for (const s of stores) {
       const items = P.filter(p => p.model === m && p.store === s.id);
       let best = "none", price = null;
+      let old = false;
       if (items.length) {
-        best = items.map(p => p.availability).sort((a, b) => (STATUS[a]?.rank ?? 9) - (STATUS[b]?.rank ?? 9))[0];
-        const pool = items.filter(p => p.availability === best && p.price);
+        const fr = items.filter(fresh), use = fr.length ? fr : items;
+        old = !fr.length;
+        best = use.map(p => p.availability).sort((a, b) => (STATUS[a]?.rank ?? 9) - (STATUS[b]?.rank ?? 9))[0];
+        const pool = use.filter(p => p.availability === best && p.price);
         price = pool.length ? Math.min(...pool.map(p => p.price)) : null;
       }
-      html += `<td><div class="cell" data-model="${esc(m)}" data-store="${esc(s.id)}" title="${items.length} product(s)">${pill(best)}<span class="price">${price ? (items.length > 1 ? "from " : "") + rsd(price) : "&nbsp;"}</span></div></td>`;
+      const when = old ? `<span class="price">⚠ as of ${ago(items.map(p => p.checked_at).sort().pop())}</span>` : "";
+      html += `<td><div class="cell ${old ? "old" : ""}" data-model="${esc(m)}" data-store="${esc(s.id)}" title="${items.length} product(s)">${pill(best)}<span class="price">${price ? (items.length > 1 ? "from " : "") + rsd(price) : "&nbsp;"}</span>${when}</div></td>`;
     }
     html += `</tr>`;
   }
@@ -343,10 +369,10 @@ function renderList() {
   if (!P.length) { $("list").innerHTML = `<div class="empty">No products match these filters.</div>`; return; }
   const th = (k, label, cls = "") => `<th class="${cls}" data-sort="${k}">${label}${state.sort === k ? (state.dir > 0 ? " ↑" : " ↓") : ""}</th>`;
   $("list").innerHTML = `<table class="list"><thead><tr>${th("status", "Status")}${th("model", "Product")}${th("store", "Store", "hide-sm")}${th("price", "Price", "hide-sm")}<th class="hide-sm">Price history</th>${th("changed", "Changed", "hide-sm")}</tr></thead><tbody>` +
-    P.map(p => `<tr class="${p.availability === "in_stock" ? "in" : ""}">
+    P.map(p => `<tr class="${p.availability === "in_stock" && fresh(p) ? "in" : ""} ${fresh(p) ? "" : "old"}">
       <td>${pill(p.availability)}</td>
       <td><a class="ptitle" href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.title)}</a>
-          <div class="mono show-sm">${rsd(p.price)}</div><div class="muted">${esc(p.model)}${p.bundle ? '<span class="tag">bundle</span>' : ""}${p.last_in_stock && p.availability !== "in_stock" ? ` · last in stock ${ago(p.last_in_stock)}` : ""}</div></td>
+          <div class="mono show-sm">${rsd(p.price)}</div><div class="muted">${esc(p.model)}${p.bundle ? '<span class="tag">bundle</span>' : ""}${p.last_in_stock && p.availability !== "in_stock" ? ` · last in stock ${ago(p.last_in_stock)}` : ""}</div>${fresh(p) ? "" : `<div class="warn">⚠ Last checked ${ago(p.checked_at)}, may be out of date</div>`}</td>
       <td class="hide-sm">${esc(p.store_name)}</td>
       <td class="mono hide-sm">${rsd(p.price)}</td>
       <td class="hide-sm">${sparkline(p)}</td>
@@ -371,11 +397,15 @@ function renderFeed() {
 }
 
 function renderStores() {
-  $("stores").innerHTML = (state.latest.stores || []).map(s => `<div class="store">
-    ${pill(s.ok ? "in_stock" : "error").replace("In stock", "OK")}
-    <a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)}</a>
-    <span class="n" title="${esc((s.errors || []).join("\n"))}">${s.products_found} PS5 · ${s.ok ? ago(s.checked_at) : `failed ${s.consecutive_failures}× in a row`}</span>
-  </div>`).join("");
+  $("stores").innerHTML = (state.latest.stores || []).map(s => {
+    const old = isStale(s.checked_at);
+    const st = old ? `<span class="pill s-preorder"><span class="ic">!</span>Not checked</span>` : pill(s.ok ? "in_stock" : "error").replace("In stock", "OK").replace("Check failed", "Blocked");
+    const detail = old ? `last run ${ago(s.checked_at)}${s.runner === "local" ? " · is the PC on?" : ""}`
+      : s.ok ? `${s.products_found} PS5 · ${ago(s.checked_at)}` : `failed ${s.consecutive_failures}× in a row`;
+    return `<div class="store">${st}
+      <a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)}</a><span class="tag">${esc(RUNNERS[s.runner] || s.runner || "")}</span>
+      <span class="n" title="${esc((s.errors || []).join("\n"))}">${detail}</span></div>`;
+  }).join("");
 }
 
 // hover tooltip for sparkline points
