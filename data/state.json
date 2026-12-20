@@ -1,4 +1,12 @@
 {
- "store_failures": {},
- "first_run_done": false
+ "store_failures": {
+  "gigatron": 1,
+  "tehnomanija": 1,
+  "winwin": 0,
+  "gamecentar": 1,
+  "computerland": 0,
+  "tehnomedia": 0
+ },
+ "first_run_done": true,
+ "last_run": "2026-12-20T18:47:51+00:00"
 }
