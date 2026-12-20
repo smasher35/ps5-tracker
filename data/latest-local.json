@@ -1,6 +1,6 @@
 {
  "runner": "local",
- "updated_at": "2026-12-20T19:13:41+00:00",
+ "updated_at": "2026-12-20T19:13:44+00:00",
  "stores": [
   {
    "id": "gigatron",
@@ -11,8 +11,8 @@
    "errors": [],
    "consecutive_failures": 0,
    "products_found": 0,
-   "checked_at": "2026-12-20T19:12:05+00:00",
-   "last_ok_at": "2026-12-20T19:12:05+00:00"
+   "checked_at": "2026-12-20T19:12:06+00:00",
+   "last_ok_at": "2026-12-20T19:12:06+00:00"
   },
   {
    "id": "tehnomanija",
@@ -23,7 +23,7 @@
    "errors": [],
    "consecutive_failures": 1,
    "products_found": 0,
-   "checked_at": "2026-12-20T19:12:29+00:00",
+   "checked_at": "2026-12-20T19:12:30+00:00",
    "last_ok_at": null
   },
   {
@@ -35,7 +35,7 @@
    "errors": [],
    "consecutive_failures": 1,
    "products_found": 0,
-   "checked_at": "2026-12-20T19:13:40+00:00",
+   "checked_at": "2026-12-20T19:13:44+00:00",
    "last_ok_at": null
   }
  ],
@@ -57,7 +57,7 @@
    "changed_at": "2026-12-20T18:10:00+00:00",
    "availability_error": "HTTP 403",
    "last_error": "HTTP 403",
-   "last_attempt_at": "2026-12-20T19:12:59+00:00"
+   "last_attempt_at": "2026-12-20T19:13:01+00:00"
   },
   {
    "id": "gamecentar-9f79a05aac",
@@ -76,7 +76,7 @@
    "changed_at": "2026-12-20T18:10:00+00:00",
    "availability_error": "HTTP 403",
    "last_error": "HTTP 403",
-   "last_attempt_at": "2026-12-20T19:12:45+00:00"
+   "last_attempt_at": "2026-12-20T19:12:46+00:00"
   },
   {
    "id": "tehnomanija-1934fb73db",
@@ -95,7 +95,7 @@
    "changed_at": "2026-12-20T18:10:00+00:00",
    "availability_error": "HTTP 403",
    "last_error": "HTTP 403",
-   "last_attempt_at": "2026-12-20T19:12:13+00:00"
+   "last_attempt_at": "2026-12-20T19:12:15+00:00"
   }
  ]
 }
