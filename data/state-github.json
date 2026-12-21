@@ -2,10 +2,10 @@
  "store_failures": {
   "winwin": 0,
   "computerland": 0,
-  "tehnomedia": 1,
+  "tehnomedia": 0,
   "pcpractic": 0
  },
  "first_run_done": true,
  "cooldown_until": {},
- "last_run": "2026-12-21T02:47:30+00:00"
+ "last_run": "2026-12-21T02:56:09+00:00"
 }
