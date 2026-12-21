@@ -25,7 +25,8 @@ def build_message(events, dashboard_url=""):
     lines, rows = [], []
     for e in stock:
         p = e["product"]
-        lines.append(f"✅ {p['store_name']}: {p['title']} — {_fmt_price(p.get('price'))}\n{p['url']}")
+        budget = f" (your limit {_fmt_price(p['max_price'])})" if p.get("max_price") else ""
+        lines.append(f"✅ {p['store_name']}: {p['title']} — {_fmt_price(p.get('price'))}{budget}\n{p['url']}")
         rows.append(
             f"<tr><td><b>{p['store_name']}</b></td><td>{p['model']}</td>"
             f"<td><a href=\"{p['url']}\">{p['title']}</a></td><td>{_fmt_price(p.get('price'))}</td></tr>")

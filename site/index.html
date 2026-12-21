@@ -84,6 +84,8 @@
   .s-out_of_stock .ic { background: var(--critical); }
   .s-preorder { color: var(--warning); border-color: color-mix(in srgb, var(--warning) 40%, transparent); background: color-mix(in srgb, var(--warning) 10%, transparent); }
   .s-preorder .ic { background: var(--warning); color: #191919; }
+  .s-over_limit { color: var(--text-secondary); border-color: var(--line); background: var(--surface-2); }
+  .s-over_limit .ic { background: var(--text-muted); }
   .s-not_listed, .s-none { color: var(--text-muted); border-color: var(--line); background: transparent; }
   .s-not_listed .ic, .s-none .ic { background: var(--neutral); }
   .s-unknown, .s-error { color: var(--serious); border-color: color-mix(in srgb, var(--serious) 40%, transparent); background: color-mix(in srgb, var(--serious) 8%, transparent); }
@@ -162,8 +164,8 @@
   <div class="banner" id="banner"></div>
 
   <section class="kpis">
-    <div class="kpi"><div class="label">In stock now</div><div class="value" id="k-in">–</div><div class="note" id="k-in-n"></div></div>
-    <div class="kpi"><div class="label">Lowest price in stock</div><div class="value" id="k-low">–</div><div class="note" id="k-low-n"></div></div>
+    <div class="kpi"><div class="label">In stock, within budget</div><div class="value" id="k-in">–</div><div class="note" id="k-in-n"></div></div>
+    <div class="kpi"><div class="label">Lowest price within budget</div><div class="value" id="k-low">–</div><div class="note" id="k-low-n"></div></div>
     <div class="kpi"><div class="label">Products tracked</div><div class="value" id="k-tracked">–</div><div class="note" id="k-tracked-n"></div></div>
     <div class="kpi"><div class="label">Stores checked</div><div class="value" id="k-stores">–</div><div class="note" id="k-stores-n"></div></div>
   </section>
@@ -201,6 +203,7 @@ const CFG = Object.assign({ dataBase: "./data/", refreshSeconds: 120, staleAfter
 const MODELS = ["PS5 Standard (disc)", "PS5 Digital", "PS5 Pro"];
 const STATUS = {
   in_stock:     { label: "In stock",     ic: "✓", rank: 0 },
+  over_limit:   { label: "Over budget",  ic: "$", rank: 1 },
   preorder:     { label: "Pre-order",    ic: "!", rank: 1 },
   out_of_stock: { label: "Out of stock", ic: "✕", rank: 2 },
   unknown:      { label: "Unknown",      ic: "?", rank: 3 },
@@ -258,6 +261,8 @@ async function load() {
 }
 const isStale = iso => !iso || (Date.now() - new Date(iso)) / 60000 > CFG.staleAfterMinutes;
 const fresh = p => !isStale(p.checked_at);
+// effective status: in stock but above your price limit counts as "over_limit"
+const st = p => p.availability === "in_stock" && p.over_limit ? "over_limit" : p.availability;
 
 function render() {
   const L = state.latest, P = L.products || [];
@@ -266,7 +271,8 @@ function render() {
   $("updated").textContent = "Updated " + ago(L.updated_at) + (staleRuns.length ? ` · ${staleRuns.map(r => RUNNERS[r.runner] || r.runner).join(", ")} offline` : "");
   $("updated").title = (L.runs || []).map(r => `${RUNNERS[r.runner] || r.runner}: ${fmtTime(r.updated_at)}`).join("\n");
 
-  const inStock = P.filter(p => p.availability === "in_stock" && fresh(p));
+  const inStock = P.filter(p => st(p) === "in_stock" && fresh(p));
+  const overBudget = P.filter(p => st(p) === "over_limit" && fresh(p));
   const banner = $("banner");
   if (inStock.length) {
     banner.className = "banner show";
@@ -276,7 +282,8 @@ function render() {
   } else { banner.className = "banner"; }
 
   $("k-in").textContent = inStock.length;
-  $("k-in-n").textContent = inStock.length ? [...new Set(inStock.map(p => p.store_name))].join(", ") : "Nothing available right now";
+  $("k-in-n").textContent = (inStock.length ? [...new Set(inStock.map(p => p.store_name))].join(", ") : "Nothing within budget right now")
+    + (overBudget.length ? ` · ${overBudget.length} more over budget` : "");
   const cheapest = inStock.filter(p => p.price).sort((a, b) => a.price - b.price)[0];
   $("k-low").textContent = cheapest ? new Intl.NumberFormat("sr-RS").format(cheapest.price) : "–";
   $("k-low-n").textContent = cheapest ? `RSD · ${cheapest.model}${cheapest.bundle ? " bundle" : ""} · ${cheapest.store_name}` : "";
@@ -303,8 +310,8 @@ function renderMatrix() {
       if (items.length) {
         const fr = items.filter(fresh), use = fr.length ? fr : items;
         old = !fr.length;
-        best = use.map(p => p.availability).sort((a, b) => (STATUS[a]?.rank ?? 9) - (STATUS[b]?.rank ?? 9))[0];
-        const pool = use.filter(p => p.availability === best && p.price);
+        best = use.map(st).sort((a, b) => (STATUS[a]?.rank ?? 9) - (STATUS[b]?.rank ?? 9))[0];
+        const pool = use.filter(p => st(p) === best && p.price);
         price = pool.length ? Math.min(...pool.map(p => p.price)) : null;
       }
       const when = old ? `<span class="price">⚠ as of ${ago(items.map(p => p.checked_at).sort().pop())}</span>` : "";
@@ -323,7 +330,7 @@ function renderFilters() {
   const stores = state.latest.stores || [];
   const chip = (group, val, label) => `<button class="chip ${state[group] === val ? "on" : ""}" data-g="${group}" data-v="${esc(val)}">${esc(label)}</button>`;
   $("filters").innerHTML =
-    chip("status", "all", "All") + chip("status", "in_stock", "In stock") + `<span class="sep"></span>` +
+    chip("status", "all", "All") + chip("status", "in_stock", "In stock") + chip("status", "over_limit", "Over budget") + `<span class="sep"></span>` +
     chip("model", "all", "All models") + MODELS.map(m => chip("model", m, m.replace("PS5 ", ""))).join("") + `<span class="sep"></span>` +
     `<select class="chip" id="storeSel"><option value="all">All stores</option>${stores.map(s => `<option value="${esc(s.id)}" ${state.store === s.id ? "selected" : ""}>${esc(s.name)}</option>`).join("")}</select>` +
     `<button class="chip ${state.noBundles ? "on" : ""}" id="nb">Hide bundles</button>` +
@@ -354,13 +361,13 @@ function sparkline(p) {
 
 function renderList() {
   let P = (state.latest.products || []).slice();
-  if (state.status !== "all") P = P.filter(p => p.availability === state.status);
+  if (state.status !== "all") P = P.filter(p => st(p) === state.status);
   if (state.model !== "all") P = P.filter(p => p.model === state.model);
   if (state.store !== "all") P = P.filter(p => p.store === state.store);
   if (state.noBundles) P = P.filter(p => !p.bundle);
   if (state.q) { const q = state.q.toLowerCase(); P = P.filter(p => (p.title + " " + p.store_name).toLowerCase().includes(q)); }
   const key = {
-    status: p => (STATUS[p.availability]?.rank ?? 9) * 1e9 + (p.price || 9e8),
+    status: p => (STATUS[st(p)]?.rank ?? 9) * 1e9 + (p.price || 9e8),
     price: p => p.price ?? Infinity, store: p => p.store_name, model: p => p.model + p.title,
     changed: p => -new Date(p.changed_at || 0),
   }[state.sort];
@@ -369,12 +376,12 @@ function renderList() {
   if (!P.length) { $("list").innerHTML = `<div class="empty">No products match these filters.</div>`; return; }
   const th = (k, label, cls = "") => `<th class="${cls}" data-sort="${k}">${label}${state.sort === k ? (state.dir > 0 ? " ↑" : " ↓") : ""}</th>`;
   $("list").innerHTML = `<table class="list"><thead><tr>${th("status", "Status")}${th("model", "Product")}${th("store", "Store", "hide-sm")}${th("price", "Price", "hide-sm")}<th class="hide-sm">Price history</th>${th("changed", "Changed", "hide-sm")}</tr></thead><tbody>` +
-    P.map(p => `<tr class="${p.availability === "in_stock" && fresh(p) ? "in" : ""} ${fresh(p) ? "" : "old"}">
-      <td>${pill(p.availability)}</td>
+    P.map(p => `<tr class="${st(p) === "in_stock" && fresh(p) ? "in" : ""} ${fresh(p) ? "" : "old"}">
+      <td>${pill(st(p))}</td>
       <td><a class="ptitle" href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.title)}</a>
-          <div class="mono show-sm">${rsd(p.price)}</div><div class="muted">${esc(p.model)}${p.bundle ? '<span class="tag">bundle</span>' : ""}${p.last_in_stock && p.availability !== "in_stock" ? ` · last in stock ${ago(p.last_in_stock)}` : ""}</div>${fresh(p) ? "" : `<div class="warn">⚠ Last checked ${ago(p.checked_at)}, may be out of date</div>`}</td>
+          <div class="mono show-sm">${rsd(p.price)}</div>${st(p) === "over_limit" && p.max_price ? `<div class="muted">Above your limit of ${rsd(p.max_price)}</div>` : ""}<div class="muted">${esc(p.model)}${p.bundle ? '<span class="tag">bundle</span>' : ""}${p.last_in_stock && p.availability !== "in_stock" ? ` · last in stock ${ago(p.last_in_stock)}` : ""}</div>${fresh(p) ? "" : `<div class="warn">⚠ Last checked ${ago(p.checked_at)}, may be out of date</div>`}</td>
       <td class="hide-sm">${esc(p.store_name)}</td>
-      <td class="mono hide-sm">${rsd(p.price)}</td>
+      <td class="mono hide-sm">${rsd(p.price)}${st(p) === "over_limit" && p.max_price ? `<div class="muted">limit ${rsd(p.max_price)}</div>` : ""}</td>
       <td class="hide-sm">${sparkline(p)}</td>
       <td class="hide-sm muted" title="${p.changed_at ? esc(fmtTime(p.changed_at)) : ""}">${ago(p.changed_at)}</td>
     </tr>`).join("") + `</tbody></table>`;

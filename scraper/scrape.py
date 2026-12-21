@@ -76,6 +76,23 @@ class Robots:
         return self.cache[base].can_fetch("*", url)
 
 
+def price_limit(p, settings):
+    """Your budget for this product (settings.max_price per model, plus bundle_extra for bundles), or None."""
+    limits = settings.get("max_price") or {}
+    base = limits.get(p.get("model"))
+    if base is None:
+        return None
+    return base + (settings.get("bundle_extra", 0) if p.get("bundle") else 0)
+
+
+def is_deal(p, settings):
+    """In stock AND within budget (a missing price counts as within budget, to be safe)."""
+    if not p or p.get("availability") != "in_stock":
+        return False
+    limit, price = price_limit(p, settings), p.get("price")
+    return limit is None or price is None or price <= limit
+
+
 def polite_pause(settings):
     lo, hi = settings.get("delay_seconds", [4, 8])
     time.sleep(random.uniform(lo, hi))
@@ -366,14 +383,20 @@ def main():
             history["events"].append({"ts": ts, "id": p["id"], "store": p["store"], "title": p["title"],
                                       "model": p["model"], "availability": p["availability"],
                                       "prev_availability": old_av, "price": p.get("price"), "prev_price": old_price})
-        if p["availability"] == "in_stock" and old_av != "in_stock":
+        # Alert when something becomes a deal: comes into stock within budget, or drops below the limit.
+        if is_deal(p, settings) and not is_deal(old, settings):
             if not first_run or settings.get("notify_on_first_run"):
                 events.append({"kind": "in_stock", "product": p})
+
+    for p in products:  # recomputed every run, so changing the limits in the config applies at once
+        p["max_price"] = price_limit(p, settings)
+        p["over_limit"] = p["availability"] == "in_stock" and not is_deal(p, settings)
 
     cutoff = (dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=HISTORY_DAYS)).isoformat()
     history["events"] = [e for e in history["events"] if e["ts"] >= cutoff]
 
-    products.sort(key=lambda p: (p["availability"] != "in_stock", p["model"], p["store"], p.get("price") or 1e12))
+    products.sort(key=lambda p: (not is_deal(p, settings), p["availability"] != "in_stock", p["model"], p["store"],
+                                 p.get("price") or 1e12))
     save_json(latest_path, {"runner": runner, "updated_at": ts, "stores": store_status, "products": products})
     save_json(history_path, history)
     state["first_run_done"] = True

@@ -22,6 +22,14 @@ settings:
   cooldown_minutes_start: 10   # after a 403/429 from a store, leave it alone for 10 min, then 20, 40...
   cooldown_minutes_max: 60     # ...up to 60 min, until it answers normally again
 
+  # Budget per model (RSD). In stock above this = "Over budget": shown on the dashboard, but no alert.
+  # You also get an alert when an in-stock product drops below its limit. Remove a line for no limit.
+  max_price:
+    PS5 Digital: 90000
+    PS5 Standard (disc): 100000
+    PS5 Pro: 130000
+  bundle_extra: 30000          # bundles (console + games/controller) may cost this much more
+
 stores:
   - id: gigatron
     runner: local
@@ -99,6 +107,7 @@ stores:
     runner: github
     name: PC Practic
     url: https://pcpractic.rs
+    # Run by PBD Union d.o.o. (Aranđelovac). Its page data and visible "Na stanju" label agreed when checked.
     category_urls:
       - https://pcpractic.rs/gaming/konzole-za-igranje/sony
     product_link_pattern: '^https://pcpractic\.rs/p/[a-z0-9\-]+-\d+$'
