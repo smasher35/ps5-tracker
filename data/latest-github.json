@@ -1,6 +1,6 @@
 {
  "runner": "github",
- "updated_at": "2026-12-21T00:00:00+00:00",
+ "updated_at": "2026-12-21T00:37:55+00:00",
  "stores": [
   {
    "id": "winwin",
@@ -11,8 +11,8 @@
    "errors": [],
    "consecutive_failures": 0,
    "products_found": 1,
-   "checked_at": "2026-12-20T23:59:21+00:00",
-   "last_ok_at": "2026-12-20T23:59:21+00:00"
+   "checked_at": "2026-12-21T00:36:59+00:00",
+   "last_ok_at": "2026-12-21T00:36:59+00:00"
   },
   {
    "id": "computerland",
@@ -23,8 +23,8 @@
    "errors": [],
    "consecutive_failures": 0,
    "products_found": 3,
-   "checked_at": "2026-12-20T23:59:46+00:00",
-   "last_ok_at": "2026-12-20T23:59:46+00:00"
+   "checked_at": "2026-12-21T00:37:23+00:00",
+   "last_ok_at": "2026-12-21T00:37:23+00:00"
   },
   {
    "id": "tehnomedia",
@@ -35,17 +35,49 @@
    "errors": [],
    "consecutive_failures": 0,
    "products_found": 1,
-   "checked_at": "2026-12-21T00:00:00+00:00",
-   "last_ok_at": "2026-12-21T00:00:00+00:00"
+   "checked_at": "2026-12-21T00:37:38+00:00",
+   "last_ok_at": "2026-12-21T00:37:38+00:00"
+  },
+  {
+   "id": "pcpractic",
+   "name": "PC Practic",
+   "url": "https://pcpractic.rs",
+   "runner": "github",
+   "ok": true,
+   "errors": [],
+   "consecutive_failures": 0,
+   "products_found": 2,
+   "checked_at": "2026-12-21T00:37:55+00:00",
+   "last_ok_at": "2026-12-21T00:37:55+00:00"
   }
  ],
  "products": [
+  {
+   "id": "pcpractic-63e26792f6",
+   "store": "pcpractic",
+   "store_name": "PC Practic",
+   "url": "https://pcpractic.rs/p/konzola-za-igranje-sony-playstation-5-slim-825-gb-digital-bela-304399",
+   "checked_at": "2026-12-21T00:37:44+00:00",
+   "title": "Konzola za igranje Sony PlayStation 5 Slim, 825 GB, Digital, bela",
+   "availability": "in_stock",
+   "price": 127999.0,
+   "currency": "RSD",
+   "source": "jsonld",
+   "jsonld_availability": "in_stock",
+   "model": "PS5 Digital",
+   "bundle": false,
+   "first_seen": "2026-12-21T00:37:44+00:00",
+   "changed_at": "2026-12-21T00:37:44+00:00",
+   "last_in_stock": "2026-12-21T00:37:44+00:00",
+   "max_price": 90000,
+   "over_limit": true
+  },
   {
    "id": "computerland-272253a339",
    "store": "computerland",
    "store_name": "ComputerLand",
    "url": "https://www.computerland.rs/product/playstation-ps5-slim-1tb-spider-man-miles-morales-007-first-light-blood-of-dawnwalker-dualsense/122858/",
-   "checked_at": "2026-12-20T23:59:34+00:00",
+   "checked_at": "2026-12-21T00:37:13+00:00",
    "title": "PlayStation PS5 Slim 1TB + Spider-Man Miles Morales+007 First Light+Blood of Dawnwalker+DualSense",
    "availability": "in_stock",
    "price": 158999.0,
@@ -56,14 +88,16 @@
    "bundle": true,
    "first_seen": "2026-12-20T18:10:00+00:00",
    "changed_at": "2026-12-20T18:10:00+00:00",
-   "last_in_stock": "2026-12-20T23:59:34+00:00"
+   "last_in_stock": "2026-12-21T00:37:13+00:00",
+   "max_price": 130000,
+   "over_limit": true
   },
   {
    "id": "computerland-f3f6067f33",
    "store": "computerland",
    "store_name": "ComputerLand",
    "url": "https://www.computerland.rs/product/playstation-ps5-slim-1tb-spider-man-mm-007-first-light-blood-of-dawnwalker-dualsense-brook-wingman/122859/",
-   "checked_at": "2026-12-20T23:59:39+00:00",
+   "checked_at": "2026-12-21T00:37:17+00:00",
    "title": "PlayStation PS5 Slim 1TB+Spider-Man MM+007 First Light+Blood of Dawnwalker+DualSense+Brook Wingman",
    "availability": "in_stock",
    "price": 158999.0,
@@ -74,14 +108,36 @@
    "bundle": true,
    "first_seen": "2026-12-20T18:47:30+00:00",
    "changed_at": "2026-12-20T18:47:30+00:00",
-   "last_in_stock": "2026-12-20T23:59:39+00:00"
+   "last_in_stock": "2026-12-21T00:37:17+00:00",
+   "max_price": 130000,
+   "over_limit": true
+  },
+  {
+   "id": "pcpractic-af52a82a12",
+   "store": "pcpractic",
+   "store_name": "PC Practic",
+   "url": "https://pcpractic.rs/p/konzola-playstation-5-1tb-slim-disc-e-chassis-284740",
+   "checked_at": "2026-12-21T00:37:48+00:00",
+   "title": "Konzola Playstation 5 - 1tb Slim - Disc E Chassis",
+   "availability": "in_stock",
+   "price": 139589.0,
+   "currency": "RSD",
+   "source": "jsonld",
+   "jsonld_availability": "in_stock",
+   "model": "PS5 Standard (disc)",
+   "bundle": false,
+   "first_seen": "2026-12-21T00:37:48+00:00",
+   "changed_at": "2026-12-21T00:37:48+00:00",
+   "last_in_stock": "2026-12-21T00:37:48+00:00",
+   "max_price": 100000,
+   "over_limit": true
   },
   {
    "id": "computerland-8d8f8af6dd",
    "store": "computerland",
    "store_name": "ComputerLand",
    "url": "https://www.computerland.rs/product/playstation-ps5-pro-2tb-fc-26/110281/",
-   "checked_at": "2026-12-20T23:59:27+00:00",
+   "checked_at": "2026-12-21T00:37:08+00:00",
    "title": "Playstation PS5 Pro 2TB + FC 26",
    "availability": "out_of_stock",
    "price": 104999.0,
@@ -91,14 +147,16 @@
    "model": "PS5 Pro",
    "bundle": true,
    "first_seen": "2026-12-20T18:10:00+00:00",
-   "changed_at": "2026-12-20T18:10:00+00:00"
+   "changed_at": "2026-12-20T18:10:00+00:00",
+   "max_price": 160000,
+   "over_limit": false
   },
   {
    "id": "winwin-681524fe90",
    "store": "winwin",
    "store_name": "WinWin",
    "url": "https://www.winwin.rs/it-gaming/konzole-i-gaming/konzole/konzola-playstation-5-pro-1205847",
-   "checked_at": "2026-12-20T23:59:14+00:00",
+   "checked_at": "2026-12-21T00:36:53+00:00",
    "title": "Konzola PlayStation 5 Pro",
    "availability": "out_of_stock",
    "price": null,
@@ -108,21 +166,25 @@
    "model": "PS5 Pro",
    "bundle": false,
    "first_seen": "2026-12-20T19:37:24+00:00",
-   "changed_at": "2026-12-20T19:37:24+00:00"
+   "changed_at": "2026-12-20T19:37:24+00:00",
+   "max_price": 130000,
+   "over_limit": false
   },
   {
    "id": "tehnomedia-f5501cb65d",
    "store": "tehnomedia",
    "store_name": "Tehnomedia",
    "url": "https://www.tehnomedia.rs/proizvod/sony-playstation-5-slim--dualsense-white",
-   "checked_at": "2026-12-20T23:59:54+00:00",
+   "checked_at": "2026-12-21T00:37:31+00:00",
    "title": "sony-playstation-5-slim--dualsense-white",
    "availability": "not_listed",
    "price": null,
    "model": "PS5 Standard (disc)",
    "bundle": false,
    "first_seen": "2026-12-20T18:10:00+00:00",
-   "changed_at": "2026-12-20T18:10:00+00:00"
+   "changed_at": "2026-12-20T18:10:00+00:00",
+   "max_price": 100000,
+   "over_limit": false
   }
  ]
 }
