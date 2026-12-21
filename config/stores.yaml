@@ -94,3 +94,13 @@ stores:
     product_link_pattern: '^https://www\.tehnomedia\.rs/proizvod/[a-z0-9\-]+$'
     product_urls:
       - https://www.tehnomedia.rs/proizvod/sony-playstation-5-slim--dualsense-white
+
+  - id: pcpractic
+    runner: github
+    name: PC Practic
+    url: https://pcpractic.rs
+    category_urls:
+      - https://pcpractic.rs/gaming/konzole-za-igranje/sony
+    product_link_pattern: '^https://pcpractic\.rs/p/[a-z0-9\-]+-\d+$'
+    product_urls:
+      - https://pcpractic.rs/p/konzola-za-igranje-sony-playstation-5-slim-825-gb-digital-bela-304399
