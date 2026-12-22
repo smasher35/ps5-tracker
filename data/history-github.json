@@ -98,6 +98,17 @@
    "prev_availability": "in_stock",
    "price": 158999.0,
    "prev_price": 158999.0
+  },
+  {
+   "ts": "2026-12-22T20:48:36+00:00",
+   "id": "computerland-f3f6067f33",
+   "store": "computerland",
+   "title": "PlayStation PS5 Slim 1TB+Spider-Man MM+007 First Light+Blood of Dawnwalker+DualSense+Brook Wingman",
+   "model": "PS5 Standard (disc)",
+   "availability": "in_stock",
+   "prev_availability": "out_of_stock",
+   "price": 158999.0,
+   "prev_price": 158999.0
   }
  ]
 }
