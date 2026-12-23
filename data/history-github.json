@@ -109,6 +109,17 @@
    "prev_availability": "out_of_stock",
    "price": 158999.0,
    "prev_price": 158999.0
+  },
+  {
+   "ts": "2026-12-23T10:28:39+00:00",
+   "id": "pcpractic-af52a82a12",
+   "store": "pcpractic",
+   "title": "Konzola Playstation 5 - 1tb Slim - Disc E Chassis",
+   "model": "PS5 Standard (disc)",
+   "availability": "in_stock",
+   "prev_availability": "out_of_stock",
+   "price": 139589.0,
+   "prev_price": null
   }
  ]
 }
