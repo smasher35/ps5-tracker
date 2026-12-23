@@ -1,12 +1,10 @@
 {
  "store_failures": {
-  "gigatron": 1,
+  "gigatron": 0,
   "tehnomanija": 4,
   "gamecentar": 4
  },
  "first_run_done": true,
- "cooldown_until": {
-  "gigatron": "2026-12-23T17:34:29+00:00"
- },
- "last_run": "2026-12-23T17:31:59+00:00"
+ "cooldown_until": {},
+ "last_run": "2026-12-23T17:36:52+00:00"
 }
