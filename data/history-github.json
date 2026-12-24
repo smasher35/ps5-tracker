@@ -131,6 +131,17 @@
    "prev_availability": "in_stock",
    "price": null,
    "prev_price": 139589.0
+  },
+  {
+   "ts": "2026-12-24T12:57:02+00:00",
+   "id": "computerland-5072885b65",
+   "store": "computerland",
+   "title": "PlayStation PS5 Slim Digital Edition",
+   "model": "PS5 Digital",
+   "availability": "in_stock",
+   "prev_availability": null,
+   "price": 98999.0,
+   "prev_price": null
   }
  ]
 }
