@@ -153,6 +153,17 @@
    "prev_availability": "in_stock",
    "price": 98999.0,
    "prev_price": 98999.0
+  },
+  {
+   "ts": "2026-12-25T15:38:14+00:00",
+   "id": "pcpractic-77a48e7126",
+   "store": "pcpractic",
+   "title": "Konzola za igranje Sony PlayStation 5 Pro, 2TB SSD, Digital",
+   "model": "PS5 Pro",
+   "availability": "in_stock",
+   "prev_availability": null,
+   "price": 227489.0,
+   "prev_price": null
   }
  ]
 }
