@@ -1,17 +1,19 @@
 {
  "runner": "local",
- "updated_at": "2026-12-27T18:16:15+00:00",
+ "updated_at": "2026-12-27T18:21:25+00:00",
  "stores": [
   {
    "id": "gigatron",
    "name": "Gigatron",
    "url": "https://gigatron.rs",
    "runner": "local",
-   "ok": true,
-   "errors": [],
-   "consecutive_failures": 0,
+   "ok": false,
+   "errors": [
+    "category https://gigatron.rs/gaming/konzole-za-igranje/playstation -> HTTP 404"
+   ],
+   "consecutive_failures": 1,
    "products_found": 0,
-   "checked_at": "2026-12-27T18:16:14+00:00",
+   "checked_at": "2026-12-27T18:21:24+00:00",
    "last_ok_at": "2026-12-27T18:16:14+00:00"
   }
  ],
