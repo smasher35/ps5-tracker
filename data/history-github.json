@@ -197,6 +197,17 @@
    "prev_availability": "out_of_stock",
    "price": 227489.0,
    "prev_price": null
+  },
+  {
+   "ts": "2026-12-30T17:27:25+00:00",
+   "id": "computerland-272253a339",
+   "store": "computerland",
+   "title": "PlayStation PS5 Slim 1TB + Spider-Man Miles Morales+007 First Light+Blood of Dawnwalker+DualSense",
+   "model": "PS5 Standard (disc)",
+   "availability": "out_of_stock",
+   "prev_availability": "in_stock",
+   "price": 158999.0,
+   "prev_price": 158999.0
   }
  ]
 }
