@@ -175,6 +175,17 @@
    "prev_availability": "in_stock",
    "price": null,
    "prev_price": 227489.0
+  },
+  {
+   "ts": "2026-12-30T10:28:58+00:00",
+   "id": "computerland-2da4d726aa",
+   "store": "computerland",
+   "title": "PS5 Tony Hawk's Pro Skater 3 + 4",
+   "model": "PS5 Pro",
+   "availability": "in_stock",
+   "prev_availability": null,
+   "price": 2999.0,
+   "prev_price": null
   }
  ]
 }
