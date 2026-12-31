@@ -208,6 +208,17 @@
    "prev_availability": "in_stock",
    "price": 158999.0,
    "prev_price": 158999.0
+  },
+  {
+   "ts": "2026-12-31T13:12:37+00:00",
+   "id": "pcpractic-aa7d4d5ccf",
+   "store": "pcpractic",
+   "title": "Konzola Sony PlayStation 5 825GB Slim - Digital Edition",
+   "model": "PS5 Digital",
+   "availability": "in_stock",
+   "prev_availability": null,
+   "price": 139289.0,
+   "prev_price": null
   }
  ]
 }
